@@ -10,6 +10,7 @@ struct BrightnessControllerTests {
     @Test func aNewTargetWinsOverTheRemainingStepsOfAnOldTransition() async throws {
         let fixture = try Fixture()
         defer { fixture.close() }
+        await fixture.hardware.setBuiltin()
         await fixture.controller.refresh()
         await fixture.hardware.blockNextWrite()
         fixture.controller.setBrightness(0.2, for: 999)
@@ -294,6 +295,95 @@ struct BrightnessControllerTests {
         #expect(await fixture.hardware.lastWrittenRaw() == 100)
     }
 
+    @Test func aFunctionKeySendsOnlyTheFinalDDCValueWithSmoothingEnabled() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+        let harness = InputKeyHarness()
+        let input = fixture.input(harness: harness)
+        defer { input.stop() }
+        input.start()
+
+        let down = try #require(BrightnessKeyEvent.decode(rawType: 10, keyCode: 122, timestamp: 1_000_000))
+        #expect(harness.route?(down) == true)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+
+        #expect(await fixture.hardware.writtenValues() == [94])
+        #expect(fixture.controller.devices[999]?.confirmed?.current == 94)
+        #expect(fixture.controller.devices[999]?.level == 0.94)
+    }
+
+    @Test func heldKeysAndDirectionChangesKeepOnlyTheLatestPendingDDCTarget() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+        let harness = InputKeyHarness()
+        let input = fixture.input(harness: harness)
+        defer { input.stop() }
+        input.start()
+        await fixture.hardware.blockNextWrite()
+
+        #expect(harness.route?(try #require(BrightnessKeyEvent.decode(
+            rawType: 10, keyCode: 122, timestamp: 1_000_000))) == true)
+        try await fixture.hardware.waitForSuspendedWrite()
+        for timestamp: UInt64 in [2_000_000, 3_000_000, 4_000_000] {
+            #expect(harness.route?(try #require(BrightnessKeyEvent.decode(
+                rawType: 10, keyCode: 122, isRepeat: true, timestamp: timestamp))) == true)
+        }
+        #expect(fixture.controller.devices[999]?.level == 0.75)
+        _ = harness.route?(try #require(BrightnessKeyEvent.decode(
+            rawType: 11, keyCode: 122, timestamp: 5_000_000)))
+        #expect(harness.route?(try #require(BrightnessKeyEvent.decode(
+            rawType: 10, keyCode: 120, timestamp: 6_000_000))) == true)
+        #expect(fixture.controller.devices[999]?.level == 0.8125)
+
+        await fixture.hardware.releaseWrite()
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+        #expect(await fixture.hardware.writtenValues() == [94, 81])
+        #expect(fixture.controller.devices[999]?.confirmed?.current == 81)
+        #expect(fixture.controller.devices[999]?.level == 0.81)
+    }
+
+    @Test func nativeBrightnessStillUsesSmoothTransitions() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.hardware.setBuiltin()
+        await fixture.controller.refresh()
+
+        fixture.controller.step(.down, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+
+        #expect(await fixture.hardware.writtenValues().count > 1)
+        #expect(fixture.controller.devices[999]?.confirmed?.current == 94)
+    }
+
+    @Test func externalHDRSoftwareBrightnessStillUsesSmoothTransitionsWithoutDDC() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        fixture.effects.mode = true
+        await fixture.controller.refresh()
+
+        fixture.controller.step(.down, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+
+        #expect(await fixture.hardware.writtenValues().isEmpty)
+        #expect(fixture.effects.applied.count > 1)
+        #expect(fixture.effects.applied.last?.0 == 0.9375)
+        #expect(fixture.controller.devices[999]?.level == 0.9375)
+    }
+
+    @Test func sliderTargetsAlsoAvoidIntermediateDDCWrites() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+
+        fixture.controller.setBrightness(0.2, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+
+        #expect(await fixture.hardware.writtenValues() == [20])
+        #expect(fixture.controller.devices[999]?.confirmed?.current == 20)
+    }
+
     @Test func aQueuedKeyCannotWriteAfterTheControllerChangesTopology() async throws {
         let fixture = try Fixture()
         defer { fixture.close() }
@@ -449,6 +539,7 @@ private actor FixtureHardware: BrightnessHardwareProviding {
     }
     func releaseWrite() { gate?.resume(); gate = nil }
     func lastWrittenRaw() -> UInt16? { writes.last }
+    func writtenValues() -> [UInt16] { writes }
     func waitForSuspendedWrite() async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(3))
         while gate == nil {

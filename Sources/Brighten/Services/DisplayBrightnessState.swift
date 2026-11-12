@@ -18,6 +18,11 @@ struct DisplayBrightnessState {
     var error: String?
 
     var maximumLevel: Double { hdrBoostEnabled ? 2 : 1 }
+    /// Each DDC target is a slow, verified hardware transaction. Software-only
+    /// HDR output on the same monitor can still use smooth transitions.
+    var usesDDCBrightness: Bool {
+        hardware.backend == .ddc && hardware.canControl && !hdrBoostEnabled && !externalHDRActive
+    }
     var canControl: Bool {
         !needsHDRRecovery && (hardware.canControl || (hardware.uuid != nil && (hdrBoostEnabled || externalHDRActive || preferences.softwareDimming != .disabled)))
     }

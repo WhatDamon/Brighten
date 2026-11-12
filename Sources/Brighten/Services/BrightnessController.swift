@@ -138,11 +138,15 @@ final class BrightnessController {
                 }
             }
             do {
-                try await Task.sleep(for: .milliseconds(35))
+                // An in-flight DDC transaction already provides backpressure:
+                // start immediately and keep only the latest pending target.
+                if self.devices[id]?.usesDDCBrightness != true {
+                    try await Task.sleep(for: .milliseconds(35))
+                }
                 while self.generation == topology, let target = self.pending.removeValue(forKey: id) {
                     try Task.checkCancellation()
                     guard let state = self.devices[id] else { return }
-                    var samples = state.preferences.smoothTransitions
+                    var samples = state.preferences.smoothTransitions && !state.usesDDCBrightness
                         ? BrightnessTransition.samples(from: state.confirmedLevel, to: target) : [target]
                     if samples.isEmpty { samples = [target] }
                     for sample in samples {
