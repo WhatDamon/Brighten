@@ -17,24 +17,36 @@ final class IOAVTransport: DDCByteTransport {
     }
 
     func write(_ packet: [UInt8]) throws {
+        try write(packet, checkCancellation: {})
+    }
+
+    func write(_ packet: [UInt8], checkCancellation: () throws -> Void) throws {
         guard let write = symbols.avWrite else { throw HardwareError.unavailable }
         var payload = packet
         var lastStatus: IOReturn = kIOReturnError
         var succeeded = false
+        let start = ContinuousClock.now
         // Some monitor firmware requires the same command to be sent twice.
         for _ in 0..<2 {
             usleep(10_000)
+            try checkCancellation()
             lastStatus = payload.withUnsafeMutableBytes {
                 write(service, 0x37, 0x51, $0.baseAddress!, UInt32($0.count))
             }
             succeeded = succeeded || lastStatus == kIOReturnSuccess
+            if lastStatus != kIOReturnSuccess, start.duration(to: .now) >= .seconds(3) { break }
         }
         guard succeeded else { throw DDCError.transportFailure(lastStatus) }
     }
 
     func read() throws -> [UInt8] {
+        try read(checkCancellation: {})
+    }
+
+    func read(checkCancellation: () throws -> Void) throws -> [UInt8] {
         guard let read = symbols.avRead else { throw HardwareError.unavailable }
         usleep(50_000)
+        try checkCancellation()
         var bytes = [UInt8](repeating: 0, count: 11)
         let status = bytes.withUnsafeMutableBytes {
             read(service, 0x37, 0, $0.baseAddress!, UInt32($0.count))
@@ -42,6 +54,8 @@ final class IOAVTransport: DDCByteTransport {
         guard status == kIOReturnSuccess else { throw DDCError.transportFailure(status) }
         return bytes
     }
+
+    func waitBeforeRetry() { usleep(20_000) }
 
     static func discover(symbols: NativeSymbols) -> [IOAVTransport] {
         guard let create = symbols.avCreate, symbols.avRead != nil, symbols.avWrite != nil else { return [] }

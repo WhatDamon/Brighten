@@ -6,6 +6,12 @@ final class HardwareQueue: @unchecked Sendable {
     private let queue = DispatchQueue(label: "dev.brighten.hardware", qos: .userInitiated)
 
     func perform<T: Sendable>(_ operation: @escaping @Sendable () throws -> T) async throws -> T {
+        try await performCancellable { _ in try operation() }
+    }
+
+    func performCancellable<T: Sendable>(
+        _ operation: @escaping @Sendable (@escaping @Sendable () throws -> Void) throws -> T
+    ) async throws -> T {
         let cancellation = CancellationFlag()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()
@@ -16,10 +22,14 @@ final class HardwareQueue: @unchecked Sendable {
                         return
                     }
                     do {
-                        let value = try operation()
+                        let value = try operation {
+                            if cancellation.isCancelled { throw CancellationError() }
+                        }
                         if cancellation.isCancelled { continuation.resume(throwing: CancellationError()) }
                         else { continuation.resume(returning: value) }
-                    } catch { continuation.resume(throwing: error) }
+                    } catch {
+                        continuation.resume(throwing: cancellation.isCancelled ? CancellationError() : error)
+                    }
                 }
             }
         } onCancel: {

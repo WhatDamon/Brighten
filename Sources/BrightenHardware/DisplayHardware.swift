@@ -25,24 +25,30 @@ public final class DisplayHardware: @unchecked Sendable {
     }
 
     public func read(displayID: UInt32) async throws -> DDCBrightnessReading {
-        try await perform { owner in
+        try await queue.performCancellable { checkCancellation in
+            let owner = self
             var connection = try owner.validConnection(for: displayID)
-            connection.reading = try owner.read(displayID: displayID, connection: connection)
+            connection.reading = try owner.read(
+                displayID: displayID, connection: connection, checkCancellation: checkCancellation
+            )
             owner.connections[displayID] = connection
             return connection.reading
         }
     }
 
     public func write(displayID: UInt32, level: Double) async throws -> DDCBrightnessReading {
-        try await perform { owner in
+        try await queue.performCancellable { checkCancellation in
+            let owner = self
             var connection = try owner.validConnection(for: displayID)
             if let transport = connection.transport {
-                connection.reading = try DDCChannel(transport: transport)
+                connection.reading = try DDCChannel(transport: transport, checkCancellation: checkCancellation)
                     .writeBrightness(level, maximum: connection.reading.maximum)
             } else {
                 guard let value = BrightnessLevel(level), let set = owner.symbols.setBrightness else { throw DDCError.invalidLevel }
+                try checkCancellation()
                 let status = set(displayID, Float(value.value))
                 guard status == 0 else { throw DDCError.transportFailure(status) }
+                try checkCancellation()
                 connection.reading = try owner.readApple(displayID)
                 guard abs(connection.reading.normalized - value.value) < 0.02 else {
                     throw DDCError.verificationFailed(
@@ -53,12 +59,6 @@ public final class DisplayHardware: @unchecked Sendable {
             owner.connections[displayID] = connection
             return connection.reading
         }
-    }
-
-    private func perform<T: Sendable>(
-        _ operation: @escaping @Sendable (DisplayHardware) throws -> T
-    ) async throws -> T {
-        try await queue.perform { try operation(self) }
     }
 
     private func scanSynchronously() -> [HardwareDisplay] {
@@ -119,8 +119,13 @@ public final class DisplayHardware: @unchecked Sendable {
         return connection
     }
 
-    private func read(displayID: UInt32, connection: Connection) throws -> DDCBrightnessReading {
-        if let transport = connection.transport { return try DDCChannel(transport: transport).readBrightness() }
+    private func read(
+        displayID: UInt32, connection: Connection, checkCancellation: @escaping () throws -> Void = {}
+    ) throws -> DDCBrightnessReading {
+        try checkCancellation()
+        if let transport = connection.transport {
+            return try DDCChannel(transport: transport, checkCancellation: checkCancellation).readBrightness()
+        }
         return try readApple(displayID)
     }
 

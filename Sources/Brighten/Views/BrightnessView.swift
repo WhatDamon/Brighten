@@ -52,6 +52,7 @@ struct BrightnessView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
+        .task { await brightness.synchronizeReadings() }
         .onChange(of: selection) { editingDisplayID = nil }
         .onChange(of: displays.options.map(\.id)) {
             editingDisplayID = nil
@@ -70,10 +71,11 @@ struct BrightnessSliderRow: View {
     var body: some View {
         HStack {
             Button("调低亮度", systemImage: "sun.min.fill") {
-                brightness.setBrightness(state.level - 1 / 16, for: displayID)
+                brightness.step(.down, fine: NSEvent.modifierFlags.contains([.option, .shift]), for: displayID)
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
+            .help("调低一格；按住 Option–Shift 精细调整")
             Slider(
                 value: Binding(
                     get: { brightness.devices[displayID]?.level ?? state.level },
@@ -82,10 +84,11 @@ struct BrightnessSliderRow: View {
             ) { Text("\(state.hardware.name)亮度") }
             .labelsHidden()
             Button("调高亮度", systemImage: "sun.max.fill") {
-                brightness.setBrightness(state.level + 1 / 16, for: displayID)
+                brightness.step(.up, fine: NSEvent.modifierFlags.contains([.option, .shift]), for: displayID)
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
+            .help("调高一格；按住 Option–Shift 精细调整")
             Text(state.canControl ? state.level.formatted(.percent.precision(.fractionLength(0))) : "—")
                 .monospacedDigit()
                 .frame(width: 42, alignment: .trailing)

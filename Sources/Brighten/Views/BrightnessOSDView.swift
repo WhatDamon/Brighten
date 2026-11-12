@@ -50,6 +50,7 @@ struct BrightnessOSDView: View {
             }
             .frame(width: OSDStyle.trackWidth, height: 28)
         }
+        .animation(reduceMotion || presentation.isEditing ? nil : .linear(duration: 0.07), value: presentation.level)
         .padding(.leading, 22)
         .padding(.trailing, 32)
         .frame(width: OSDLayout.size.width, height: OSDLayout.size.height)
@@ -58,12 +59,15 @@ struct BrightnessOSDView: View {
         .environment(\.controlActiveState, .key)
         .environment(\.appearsActive, true)
         .contentShape(Capsule())
-        .onHover(perform: onHoverChange)
+        .onContinuousHover { phase in
+            switch phase {
+            case .active: onHoverChange(true)
+            case .ended: onHoverChange(false)
+            }
+        }
         .opacity(presentation.isVisible ? 1 : 0)
-        .scaleEffect(presentation.isVisible || reduceMotion ? 1 : 0.97)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.18), value: presentation.isVisible)
-        .animation(reduceMotion || presentation.isEditing ? nil : .linear(duration: 0.07), value: presentation.level)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.15), value: isInteractive)
+        .scaleEffect(presentation.isVisible || reduceMotion ? 1 : 0.9, anchor: .top)
+        .animation(reduceMotion ? nil : OSDMotion.hover, value: isInteractive)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("显示器亮度")
         .accessibilityValue("\(Int((presentation.level * 100).rounded()))%")

@@ -24,6 +24,8 @@ final class OSDController {
     @ObservationIgnored private var panel: OSDPanel?
     @ObservationIgnored private var dismissal: Task<Void, Never>?
     @ObservationIgnored private var screenObserver: NSObjectProtocol?
+    @ObservationIgnored private var presentationID = UUID()
+    @ObservationIgnored private var hoverGate: OSDHoverGate?
 
     init() {
         screenObserver = NotificationCenter.default.addObserver(
@@ -37,6 +39,11 @@ final class OSDController {
 
     func show(value: Double, on screen: NSScreen, previousValue: Double? = nil) {
         guard apply(value: value, previousValue: previousValue) else { return }
+        if !presentation.isVisible || displayID != screen.displayID {
+            hoverGate = OSDHoverGate(pointerAtPresentation: NSEvent.mouseLocation)
+            presentation.isHovered = false
+        }
+        presentationID = UUID()
         displayID = screen.displayID
         dismissal?.cancel()
         let panel = panel ?? makePanel()
@@ -44,17 +51,17 @@ final class OSDController {
         let frame = OSDLayout.frame(in: screen.visibleFrame)
         panel.setFrame(frame.insetBy(dx: -16, dy: -16), display: false)
         panel.orderFrontRegardless()
-        presentation.isVisible = true
+        withAnimation(OSDMotion.presentation) { presentation.isVisible = true }
         scheduleDismissal()
     }
 
     func update(value: Double) {
         guard apply(value: value) else { return }
-        scheduleDismissal()
     }
 
     func setHovered(_ hovered: Bool) {
-        presentation.isHovered = hovered
+        guard presentation.isVisible else { return }
+        presentation.isHovered = hoverGate?.update(isInside: hovered, pointer: NSEvent.mouseLocation) ?? false
         scheduleDismissal()
     }
 
@@ -92,12 +99,16 @@ final class OSDController {
 
         dismissal = Task { [weak self] in
             do {
-                try await Task.sleep(for: .milliseconds(1500))
+                // The modern DisplayBrightnessSystemBannerContent requests 1s.
+                try await Task.sleep(for: .seconds(1))
                 guard !Task.isCancelled, let self else { return }
-                self.presentation.isVisible = false
-                try await Task.sleep(for: .milliseconds(220))
-                guard !Task.isCancelled else { return }
-                self.panel?.orderOut(nil)
+                let id = self.presentationID
+                withAnimation(OSDMotion.presentation, completionCriteria: .logicallyComplete) {
+                    self.presentation.isVisible = false
+                } completion: { [weak self] in
+                    guard let self, self.presentationID == id, !self.presentation.isVisible else { return }
+                    self.panel?.orderOut(nil)
+                }
             } catch {
                 // A new value extends the current presentation's lifetime.
             }
@@ -107,6 +118,8 @@ final class OSDController {
     func hide() {
         dismissal?.cancel()
         dismissal = nil
+        presentationID = UUID()
+        hoverGate = nil
         presentation.isVisible = false
         presentation.isHovered = false
         presentation.isEditing = false

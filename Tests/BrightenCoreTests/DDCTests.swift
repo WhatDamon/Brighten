@@ -66,6 +66,68 @@ struct DDCTests {
         }
     }
 
+    @Test func transientSetFailuresAreRetriedBeforeExactReadback() throws {
+        let transport = FixtureTransport(replies: [at99], writeErrors: [
+            DDCError.transportFailure(-1), DDCError.transportFailure(-2)
+        ])
+        let reading = try DDCChannel(transport: transport).writeBrightness(0.99, maximum: 100)
+        #expect(reading.current == 99)
+        #expect(transport.packets.filter { $0[1] == 0x03 }.count == 3)
+    }
+
+    @Test func exhaustedSetRetriesDoNotPoisonTheNextTarget() throws {
+        let transport = FixtureTransport(replies: [at100], writeErrors: Array(
+            repeating: DDCError.transportFailure(-1), count: 3
+        ))
+        let channel = DDCChannel(transport: transport)
+        #expect(throws: DDCError.transportFailure(-1)) {
+            try channel.writeBrightness(0.99, maximum: 100)
+        }
+        #expect(transport.packets.count == 3)
+        #expect(try channel.writeBrightness(1, maximum: 100).current == 100)
+    }
+
+    @Test func invalidAndUnsupportedRequestsAreNeverRetried() {
+        let invalid = FixtureTransport(replies: [])
+        #expect(throws: DDCError.invalidLevel) {
+            try DDCChannel(transport: invalid).writeBrightness(.nan, maximum: 100)
+        }
+        #expect(invalid.packets.isEmpty)
+        let unsupported = FixtureTransport(replies: [], writeErrors: [DDCError.unsupportedVCP])
+        #expect(throws: DDCError.unsupportedVCP) {
+            try DDCChannel(transport: unsupported).writeBrightness(0.99, maximum: 100)
+        }
+        #expect(unsupported.packets.count == 1)
+    }
+
+    @Test func cancellationBetweenAttemptsStopsSetAndGetRetries() {
+        for isWrite in [true, false] {
+            let transport = FixtureTransport(replies: [], writeErrors: [DDCError.transportFailure(-1)])
+            var cancelled = false
+            transport.onRetry = { cancelled = true }
+            let channel = DDCChannel(transport: transport, checkCancellation: {
+                if cancelled { throw CancellationError() }
+            })
+            #expect(throws: CancellationError.self) {
+                if isWrite { _ = try channel.writeBrightness(0.99, maximum: 100) }
+                else { _ = try channel.readBrightness() }
+            }
+            #expect(transport.packets.count == 1)
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func aSlowFailedDriverCallStopsFurtherAttempts(isWrite: Bool) {
+        let transport = FixtureTransport(replies: [], writeErrors: [DDCError.transportFailure(-1)])
+        transport.beforeWrite = { Thread.sleep(forTimeInterval: 3.01) }
+        let channel = DDCChannel(transport: transport)
+        #expect(throws: DDCError.transportFailure(-1)) {
+            if isWrite { _ = try channel.writeBrightness(0.99, maximum: 100) }
+            else { _ = try channel.readBrightness() }
+        }
+        #expect(transport.packets.count == 1)
+    }
+
     @Test func matchingNeverFallsBackToAnotherDisplayOrAnAmbiguousService() {
         let a = DDCServiceIdentity(registryID: 1, framebufferPath: "port-a", vendor: 1715, product: 43545)
         let b = DDCServiceIdentity(registryID: 2, framebufferPath: "port-b", vendor: 1715, product: 43545)
@@ -84,14 +146,26 @@ struct DDCTests {
 
 private final class FixtureTransport: DDCByteTransport {
     private var replies: [[UInt8]]
+    private var writeErrors: [DDCError]
+    var onRetry: () -> Void = {}
+    var beforeWrite: () -> Void = {}
     private(set) var packets: [[UInt8]] = []
 
-    init(replies: [[UInt8]]) { self.replies = replies }
+    init(replies: [[UInt8]], writeErrors: [DDCError] = []) {
+        self.replies = replies
+        self.writeErrors = writeErrors
+    }
 
-    func write(_ packet: [UInt8]) throws { packets.append(packet) }
+    func write(_ packet: [UInt8]) throws {
+        beforeWrite()
+        packets.append(packet)
+        if !writeErrors.isEmpty { throw writeErrors.removeFirst() }
+    }
 
     func read() throws -> [UInt8] {
         guard !replies.isEmpty else { throw DDCError.invalidReply }
         return replies.removeFirst()
     }
+
+    func waitBeforeRetry() { onRetry() }
 }

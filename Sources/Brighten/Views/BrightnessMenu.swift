@@ -43,6 +43,7 @@ struct BrightnessMenu: View {
         .buttonStyle(.borderless)
         .padding(16)
         .frame(width: 320)
+        .task { await brightness.synchronizeReadings() }
     }
 
     private func status(for state: DisplayBrightnessState) -> String {
