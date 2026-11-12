@@ -1,49 +1,38 @@
 import SwiftUI
 import Darwin
+import OSLog
 
 @MainActor
 @main
-struct BrightenApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var osd: OSDController
-    @State private var displays: DisplayCatalog
-    @State private var brightness: BrightnessController
-    @State private var input: BrightnessInputController
-
-    init() {
-        let osd = OSDController()
-        let displays = DisplayCatalog()
-        _osd = State(initialValue: osd)
-        _displays = State(initialValue: displays)
-        let brightness = BrightnessController(osd: osd, displays: displays)
-        _brightness = State(initialValue: brightness)
-        let input = BrightnessInputController(brightness: brightness, displays: displays)
-        _input = State(initialValue: input)
-        input.start()
-        AppDelegate.onTermination = { [weak input, weak brightness] in
-            input?.stop()
-            await brightness?.terminateRestoringEffects()
-        }
-        AppDelegate.onEmergencyTermination = { [weak input, weak brightness] in
-            input?.stop()
-            brightness?.prepareForTermination()
-        }
+enum BrightenApp {
+    static func main() {
+        let application = NSApplication.shared
+        let delegate = AppDelegate()
+        application.delegate = delegate
+        withExtendedLifetime(delegate) { application.run() }
     }
+}
+
+/// SwiftUI owns both surfaces; AppKit supplies reopen and background lifetime
+/// even when the user removes the menu bar item.
+@MainActor
+struct BrightenScenes: Scene {
+    let brightness: BrightnessController
+    let displays: DisplayCatalog
+    let input: BrightnessInputController
+    @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
 
     var body: some Scene {
-        WindowGroup("Brighten", id: "preview") {
-            BrightnessView()
-                .environment(osd)
+        Settings {
+            BrightnessSettingsView()
                 .environment(displays)
                 .environment(brightness)
                 .environment(input)
         }
-        .defaultSize(width: 440, height: 300)
         .windowResizability(.contentSize)
 
-        MenuBarExtra("Brighten", systemImage: "sun.max") {
+        MenuBarExtra("Brighten", systemImage: "sun.max", isInserted: $showMenuBarIcon) {
             BrightnessMenu()
-                .environment(osd)
                 .environment(displays)
                 .environment(brightness)
                 .environment(input)
@@ -54,21 +43,45 @@ struct BrightenApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    static var onTermination: (() async -> Void)?
-    static var onEmergencyTermination: (() -> Void)?
+    private let logger = Logger(subsystem: "dev.brighten.app", category: "Application")
+    private let brightness: BrightnessController
+    private let input: BrightnessInputController
+    private let scenes: NSHostingSceneRepresentation<BrightenScenes>
     private var terminationSignal: DispatchSourceSignal?
     private var isTerminating = false
+    private var didLaunch = false
+    private var reopenRequested = false
+
+    override init() {
+        let osd = OSDController()
+        let displays = DisplayCatalog()
+        let brightness = BrightnessController(osd: osd, displays: displays)
+        let input = BrightnessInputController(brightness: brightness, displays: displays)
+        self.brightness = brightness
+        self.input = input
+        scenes = NSHostingSceneRepresentation {
+            BrightenScenes(brightness: brightness, displays: displays, input: input)
+        }
+        super.init()
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+        installMainMenu()
+        NSApp.addSceneRepresentation(scenes)
+        input.start()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
+        didLaunch = true
+        if reopenRequested || UserDefaults.standard.object(forKey: "showMenuBarIcon") as? Bool == false {
+            presentSettings()
+        }
         // The development runner sends SIGTERM before replacing the bundle.
-        // Route it through normal termination so owned Gamma/HDR can be restored.
+        // Restoration needs the main queue and the regular termination path.
         signal(SIGTERM, SIG_IGN)
         let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         source.setEventHandler {
-            // AppKit's deferred-termination loop must not be entered while GCD
-            // is draining the main queue: restoration needs that queue as well.
             RunLoop.main.perform(inModes: [.common]) {
                 MainActor.assumeIsolated { NSApp.terminate(nil) }
             }
@@ -77,15 +90,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         terminationSignal = source
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        logger.info("Reopening settings")
+        if didLaunch { presentSettings() }
+        else { reopenRequested = true }
+        return false
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        logger.info("Last window closed; continuing in background")
+        return false
+    }
+
+    private func presentSettings() {
+        scenes.environment.openSettings()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func showSettings(_ sender: Any?) { presentSettings() }
+
+    private func installMainMenu() {
+        let menu = NSMenu()
+        let applicationItem = NSMenuItem()
+        let applicationMenu = NSMenu(title: "Brighten")
+        let settingsItem = NSMenuItem(title: "设置…", action: #selector(showSettings(_:)), keyEquivalent: ",")
+        settingsItem.target = self
+        applicationMenu.addItem(settingsItem)
+        applicationMenu.addItem(.separator())
+        applicationMenu.addItem(withTitle: "退出 Brighten", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        applicationItem.submenu = applicationMenu
+        menu.addItem(applicationItem)
+
+        let windowItem = NSMenuItem()
+        let windowMenu = NSMenu(title: "窗口")
+        windowMenu.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        windowItem.submenu = windowMenu
+        menu.addItem(windowItem)
+        NSApp.mainMenu = menu
+        NSApp.windowsMenu = windowMenu
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !isTerminating else { return .terminateLater }
         isTerminating = true
+        input.stop()
         Task {
-            await Self.onTermination?()
+            await brightness.terminateRestoringEffects()
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
     }
 
-    func applicationWillTerminate(_ notification: Notification) { Self.onEmergencyTermination?() }
+    func applicationWillTerminate(_ notification: Notification) {
+        input.stop()
+        brightness.prepareForTermination()
+    }
 }
