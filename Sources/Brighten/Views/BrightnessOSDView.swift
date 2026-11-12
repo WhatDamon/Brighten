@@ -39,7 +39,7 @@ struct BrightnessOSDView: View {
                     in: 0...1,
                     onEditingChanged: onEditingChange
                 ) {
-                    Text("预览亮度")
+                    Text("显示器亮度")
                 }
                 .labelsHidden()
                 .controlSize(.small)

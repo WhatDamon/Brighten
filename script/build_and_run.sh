@@ -19,6 +19,9 @@ swift build
 BUILD_DIRECTORY="$(swift build --show-bin-path)"
 mkdir -p "$CONTENTS/MacOS"
 cp "$BUILD_DIRECTORY/$APP_NAME" "$CONTENTS/MacOS/$APP_NAME"
+mkdir -p "$CONTENTS/Resources"
+cp "$PROJECT_ROOT/LICENSE" "$CONTENTS/Resources/LICENSE"
+cp "$PROJECT_ROOT/LICENSE-THIRD-PARTY" "$CONTENTS/Resources/LICENSE-THIRD-PARTY"
 
 cat > "$CONTENTS/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

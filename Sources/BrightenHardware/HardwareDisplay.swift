@@ -1,0 +1,32 @@
+import BrightenCore
+import Foundation
+
+public enum HardwareBackend: String, Sendable {
+    case ddc = "DDC/CI"
+    case apple = "macOS"
+    case unavailable = "不可用"
+}
+
+public struct HardwareDisplay: Identifiable, Sendable {
+    public let id: UInt32
+    public let name: String
+    public let backend: HardwareBackend
+    public let reading: DDCBrightnessReading?
+    public let error: String?
+
+    public var canControl: Bool { backend != .unavailable && reading != nil }
+}
+
+enum HardwareError: Error, LocalizedError {
+    case unavailable
+    case disconnected
+    case displayChanged
+
+    var errorDescription: String? {
+        switch self {
+        case .unavailable: "这块显示器没有可用的亮度控制通道。"
+        case .disconnected: "显示器已断开连接。"
+        case .displayChanged: "显示器连接已变化，请重新读取亮度。"
+        }
+    }
+}

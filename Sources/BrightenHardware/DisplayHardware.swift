@@ -1,0 +1,135 @@
+import BrightenCore
+import CoreGraphics
+import Foundation
+
+/// The queue exclusively owns every native handle and pairs each DDC request
+/// with its reply. No native objects escape onto the main actor.
+public final class DisplayHardware: @unchecked Sendable {
+    private let queue = HardwareQueue()
+    private let symbols = NativeSymbols()
+    private var connections: [UInt32: Connection] = [:]
+
+    private struct Connection {
+        let path: String
+        let vendor: UInt32
+        let product: UInt32
+        let serial: UInt32
+        let transport: IOAVTransport?
+        var reading: DDCBrightnessReading
+    }
+
+    public init() {}
+
+    public func scan() async -> [HardwareDisplay] {
+        (try? await queue.perform { self.scanSynchronously() }) ?? []
+    }
+
+    public func read(displayID: UInt32) async throws -> DDCBrightnessReading {
+        try await perform { owner in
+            var connection = try owner.validConnection(for: displayID)
+            connection.reading = try owner.read(displayID: displayID, connection: connection)
+            owner.connections[displayID] = connection
+            return connection.reading
+        }
+    }
+
+    public func write(displayID: UInt32, level: Double) async throws -> DDCBrightnessReading {
+        try await perform { owner in
+            var connection = try owner.validConnection(for: displayID)
+            if let transport = connection.transport {
+                connection.reading = try DDCChannel(transport: transport)
+                    .writeBrightness(level, maximum: connection.reading.maximum)
+            } else {
+                guard let value = BrightnessLevel(level), let set = owner.symbols.setBrightness else { throw DDCError.invalidLevel }
+                let status = set(displayID, Float(value.value))
+                guard status == 0 else { throw DDCError.transportFailure(status) }
+                connection.reading = try owner.readApple(displayID)
+                guard abs(connection.reading.normalized - value.value) < 0.02 else {
+                    throw DDCError.verificationFailed(
+                        expected: UInt16((value.value * 10_000).rounded()), actual: connection.reading.current
+                    )
+                }
+            }
+            owner.connections[displayID] = connection
+            return connection.reading
+        }
+    }
+
+    private func perform<T: Sendable>(
+        _ operation: @escaping @Sendable (DisplayHardware) throws -> T
+    ) async throws -> T {
+        try await queue.perform { try operation(self) }
+    }
+
+    private func scanSynchronously() -> [HardwareDisplay] {
+        connections.removeAll()
+        #if arch(arm64)
+        let services = IOAVTransport.discover(symbols: symbols)
+        #else
+        let services: [IOAVTransport] = []
+        #endif
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(0, nil, &count) == .success else { return [] }
+        var ids = [UInt32](repeating: 0, count: Int(count))
+        guard CGGetOnlineDisplayList(count, &ids, &count) == .success else { return [] }
+        return ids.prefix(Int(count)).map { id in
+            let info = symbols.info(for: id)
+            let names = info["DisplayProductName"] as? [String: String]
+            let name = names?["en_US"] ?? names?.values.first ?? "显示器 \(id)"
+            let path = info["IODisplayLocation"] as? String ?? ""
+            let vendor = CGDisplayVendorNumber(id)
+            let product = CGDisplayModelNumber(id)
+            var backend: HardwareBackend = .unavailable
+            do {
+                let transport: IOAVTransport?
+                let reading: DDCBrightnessReading
+                if CGDisplayIsBuiltin(id) != 0 || vendor == 1552 {
+                    backend = .apple
+                    transport = nil
+                    reading = try readApple(id)
+                } else {
+                    guard let match = DDCServiceMatcher.match(
+                        path: path, vendor: vendor, product: product,
+                        services: services.map(\.identity)
+                    ), let matched = services.first(where: { $0.identity.registryID == match.registryID })
+                    else { throw HardwareError.unavailable }
+                    backend = .ddc
+                    transport = matched
+                    reading = try DDCChannel(transport: matched).readBrightness()
+                }
+                connections[id] = Connection(
+                    path: path, vendor: vendor, product: product,
+                    serial: CGDisplaySerialNumber(id), transport: transport, reading: reading
+                )
+                return HardwareDisplay(id: id, name: name, backend: backend, reading: reading, error: nil)
+            } catch {
+                return HardwareDisplay(id: id, name: name, backend: backend, reading: nil, error: error.localizedDescription)
+            }
+        }
+    }
+
+    private func validConnection(for displayID: UInt32) throws -> Connection {
+        guard CGDisplayIsOnline(displayID) != 0 else { throw HardwareError.disconnected }
+        guard let connection = connections[displayID] else { throw HardwareError.unavailable }
+        guard CGDisplayVendorNumber(displayID) == connection.vendor,
+              CGDisplayModelNumber(displayID) == connection.product,
+              CGDisplaySerialNumber(displayID) == connection.serial,
+              (symbols.info(for: displayID)["IODisplayLocation"] as? String ?? "") == connection.path
+        else { throw HardwareError.displayChanged }
+        return connection
+    }
+
+    private func read(displayID: UInt32, connection: Connection) throws -> DDCBrightnessReading {
+        if let transport = connection.transport { return try DDCChannel(transport: transport).readBrightness() }
+        return try readApple(displayID)
+    }
+
+    private func readApple(_ id: UInt32) throws -> DDCBrightnessReading {
+        guard let get = symbols.getBrightness, symbols.setBrightness != nil else { throw HardwareError.unavailable }
+        var value: Float = 0
+        let status = get(id, &value)
+        guard status == 0 else { throw DDCError.transportFailure(status) }
+        guard let level = BrightnessLevel(Double(value)) else { throw DDCError.invalidLevel }
+        return try DDCBrightnessReading(current: UInt16((level.value * 10_000).rounded()), maximum: 10_000)
+    }
+}

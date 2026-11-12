@@ -17,6 +17,9 @@ final class OSDPresentation {
 @Observable
 final class OSDController {
     let presentation = OSDPresentation()
+    private(set) var displayID: CGDirectDisplayID?
+    @ObservationIgnored var onLevelChange: (@MainActor (CGDirectDisplayID, Double) -> Void)?
+    @ObservationIgnored private var editingDisplayID: CGDirectDisplayID?
     private(set) var isPinned = false
     @ObservationIgnored private var panel: OSDPanel?
     @ObservationIgnored private var dismissal: Task<Void, Never>?
@@ -32,8 +35,9 @@ final class OSDController {
         }
     }
 
-    func show(value: Double, on screen: NSScreen) {
-        guard apply(value: value) else { return }
+    func show(value: Double, on screen: NSScreen, previousValue: Double? = nil) {
+        guard apply(value: value, previousValue: previousValue) else { return }
+        displayID = screen.displayID
         dismissal?.cancel()
         let panel = panel ?? makePanel()
         self.panel = panel
@@ -56,6 +60,7 @@ final class OSDController {
 
     func setEditing(_ editing: Bool) {
         presentation.isEditing = editing
+        editingDisplayID = editing ? displayID : nil
         scheduleDismissal()
     }
 
@@ -65,8 +70,8 @@ final class OSDController {
     }
 
     @discardableResult
-    private func apply(value: Double) -> Bool {
-        guard let previous = BrightnessLevel(presentation.level),
+    private func apply(value: Double, previousValue: Double? = nil) -> Bool {
+        guard let previous = BrightnessLevel(previousValue ?? presentation.level),
               let update = BrightnessUpdate(from: previous, requested: value) else { return false }
         presentation.level = update.level.value
         if update.isUpperLimitAttempt { presentation.upperLimitAttempt &+= 1 }
@@ -105,6 +110,8 @@ final class OSDController {
         presentation.isVisible = false
         presentation.isHovered = false
         presentation.isEditing = false
+        displayID = nil
+        editingDisplayID = nil
         panel?.orderOut(nil)
     }
 
@@ -127,7 +134,10 @@ final class OSDController {
         panel.contentView = OSDHostingView(
             rootView: BrightnessOSDView(
                 presentation: presentation,
-                onValueChange: { [weak self] in self?.update(value: $0) },
+                onValueChange: { [weak self] value in
+                    guard let self, let displayID = self.editingDisplayID ?? self.displayID else { return }
+                    self.onLevelChange?(displayID, value)
+                },
                 onHoverChange: { [weak self] in self?.setHovered($0) },
                 onEditingChange: { [weak self] in self?.setEditing($0) }
             ).padding(16)
