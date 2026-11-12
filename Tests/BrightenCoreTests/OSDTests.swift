@@ -1,0 +1,92 @@
+import Foundation
+import CoreGraphics
+import Testing
+@testable import BrightenCore
+
+struct OSDTests {
+    @Test func finiteBrightnessIsClampedToTheDisplayRange() {
+        #expect(BrightnessLevel(-0.1)?.value == 0)
+        #expect(BrightnessLevel(0.42)?.value == 0.42)
+        #expect(BrightnessLevel(1.2)?.value == 1)
+    }
+
+    @Test func invalidBrightnessCannotReachTheRenderer() {
+        #expect(BrightnessLevel(.nan) == nil)
+        #expect(BrightnessLevel(.infinity) == nil)
+        #expect(BrightnessLevel(-.infinity) == nil)
+    }
+
+    @Test func placementUsesTheTargetDisplayWithANegativeOrigin() {
+        let visibleFrame = CGRect(x: -1920, y: 0, width: 1920, height: 1055)
+        let frame = OSDLayout.frame(in: visibleFrame)
+        #expect(frame == CGRect(x: -332, y: 975, width: 308, height: 66))
+    }
+
+    @Test func placementRespectsVerticallyStackedDisplaysAndTheMenuBar() {
+        let visibleFrame = CGRect(x: 100, y: 982, width: 1440, height: 875)
+        let frame = OSDLayout.frame(in: visibleFrame)
+        #expect(frame == CGRect(x: 1208, y: 1777, width: 308, height: 66))
+    }
+
+    @Test func anAnchorNearTheScreenEdgeCannotPushTheOSDOffScreen() {
+        let visibleFrame = CGRect(x: -1920, y: 0, width: 1920, height: 1055)
+        #expect(OSDLayout.frame(in: visibleFrame, anchorX: -1910).minX == -1896)
+        #expect(OSDLayout.frame(in: visibleFrame, anchorX: -10).maxX == -24)
+    }
+
+    @Test func anAnchorCentersTheOSDBelowAMenuBarItem() {
+        let visibleFrame = CGRect(x: 0, y: 0, width: 1512, height: 950)
+        #expect(OSDLayout.frame(in: visibleFrame, anchorX: 1000).midX == 1000)
+    }
+
+    @Test func theLowBrightnessSymbolIncludesExactlyFiveSegments() throws {
+        #expect(try #require(BrightnessLevel(0)).symbolName == "sun.min.fill")
+        #expect(try #require(BrightnessLevel(5.0 / 16)).symbolName == "sun.min.fill")
+        #expect(try #require(BrightnessLevel(6.0 / 16)).symbolName == "sun.max.fill")
+    }
+
+    @Test func reachingMaximumDoesNotTriggerTheLimitAnimation() throws {
+        let previous = try #require(BrightnessLevel(15.0 / 16))
+        let update = try #require(BrightnessUpdate(from: previous, requested: 1))
+        #expect(update.level.value == 1)
+        #expect(!update.isUpperLimitAttempt)
+    }
+
+    @Test func raisingAnAlreadyMaximumBrightnessTriggersTheLimitAnimation() throws {
+        let previous = try #require(BrightnessLevel(1))
+        let update = try #require(BrightnessUpdate(from: previous, requested: 1.0625))
+        #expect(update.level.value == 1)
+        #expect(update.isUpperLimitAttempt)
+    }
+
+    @Test func loweringBrightnessAndRepeatingTheSameValueDoNotBounce() throws {
+        let previous = try #require(BrightnessLevel(1))
+        #expect(try #require(BrightnessUpdate(from: previous, requested: 0.9375)).isUpperLimitAttempt == false)
+        #expect(try #require(BrightnessUpdate(from: previous, requested: 1)).isUpperLimitAttempt == false)
+        #expect(BrightnessUpdate(from: previous, requested: .nan) == nil)
+    }
+
+    @Test func hoverDuringFadeOutPreservesThePendingWindowCleanup() {
+        #expect(OSDDismissalPolicy.action(
+            isVisible: false, isPinned: false, isHovered: true, isEditing: false
+        ) == .preserve)
+    }
+
+    @Test func draggingAndHoveringKeepAVisibleOSDAlive() {
+        #expect(OSDDismissalPolicy.action(
+            isVisible: true, isPinned: false, isHovered: true, isEditing: false
+        ) == .cancel)
+        #expect(OSDDismissalPolicy.action(
+            isVisible: true, isPinned: false, isHovered: false, isEditing: true
+        ) == .cancel)
+    }
+
+    @Test func leavingTheOSDRearmsDismissalUnlessPinned() {
+        #expect(OSDDismissalPolicy.action(
+            isVisible: true, isPinned: false, isHovered: false, isEditing: false
+        ) == .restart)
+        #expect(OSDDismissalPolicy.action(
+            isVisible: true, isPinned: true, isHovered: false, isEditing: false
+        ) == .cancel)
+    }
+}
