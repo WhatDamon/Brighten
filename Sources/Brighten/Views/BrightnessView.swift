@@ -43,6 +43,7 @@ struct BrightnessView: View {
                     }
                 ))
             }
+            Section { BrightnessInputControls() }
             HStack {
                 Button("重新读取") { Task { await brightness.refresh() } }
                     .disabled(brightness.isLoading)

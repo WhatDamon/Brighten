@@ -274,6 +274,86 @@ struct BrightnessControllerTests {
         #expect(fixture.controller.devices[999]?.isChangingMode == false)
     }
 
+    @Test func functionKeysReachTheExistingHardwarePipelineInBothDirections() async throws {
+        var preferences = BrightnessPreferences()
+        preferences.smoothTransitions = false
+        let fixture = try Fixture(preferences: preferences)
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+        let harness = InputKeyHarness()
+        let input = fixture.input(harness: harness)
+        defer { input.stop() }
+        input.start()
+        let down = try #require(BrightnessKeyEvent.decode(rawType: 10, keyCode: 122, timestamp: 1_000_000))
+        #expect(harness.route?(down) == true)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+        #expect(await fixture.hardware.lastWrittenRaw() == 94)
+        _ = harness.route?(try #require(BrightnessKeyEvent.decode(rawType: 11, keyCode: 122, timestamp: 2_000_000)))
+        #expect(harness.route?(try #require(BrightnessKeyEvent.decode(rawType: 10, keyCode: 120, timestamp: 3_000_000))) == true)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+        #expect(await fixture.hardware.lastWrittenRaw() == 100)
+    }
+
+    @Test func aQueuedKeyCannotWriteAfterTheControllerChangesTopology() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+        let harness = InputKeyHarness()
+        harness.deferActions = true
+        let input = fixture.input(harness: harness)
+        defer { input.stop() }
+        input.start()
+        let down = try #require(BrightnessKeyEvent.decode(rawType: 10, keyCode: 122, timestamp: 1_000_000))
+        #expect(harness.route?(down) == true)
+        await fixture.controller.refresh()
+        for action in harness.queued { action() }
+        #expect(await fixture.hardware.lastWrittenRaw() == nil)
+    }
+
+    @Test func nativeMediaPassesThroughUnlessEDRNeedsTheApplicationPipeline() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.hardware.setBuiltin()
+        await fixture.controller.refresh()
+        let harness = InputKeyHarness()
+        let source = InputSourceFixture()
+        let input = fixture.input(harness: harness, source: source)
+        defer { input.stop() }
+        input.start()
+        source.change?(0.5)
+        let key = try #require(BrightnessKeyEvent.decode(rawType: 14, subtype: 8,
+            data1: (2 << 16) | (0x0a << 8), timestamp: 1_000_000))
+        #expect(harness.route?(key) == false)
+        #expect(await fixture.hardware.lastWrittenRaw() == nil)
+        _ = harness.route?(try #require(BrightnessKeyEvent.decode(rawType: 14, subtype: 8,
+            data1: (2 << 16) | (0x0b << 8), timestamp: 2_000_000)))
+        fixture.controller.setBrightness(1, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+        fixture.controller.setHDRBoost(true, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isChangingMode == false }
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+        #expect(harness.route?(try #require(BrightnessKeyEvent.decode(rawType: 14, subtype: 8,
+            data1: (2 << 16) | (0x0a << 8), timestamp: 3_000_000))) == true)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+        #expect(fixture.controller.devices[999]?.level == 1 + 1.0 / 16)
+        #expect(fixture.effects.applied.last?.2 != nil)
+    }
+
+    @Test func softwareOnlyBuiltinControlDoesNotBecomeANativeBrightnessSource() async throws {
+        var preferences = BrightnessPreferences()
+        preferences.softwareDimming = .gamma
+        let fixture = try Fixture(preferences: preferences)
+        defer { fixture.close() }
+        await fixture.hardware.setBuiltin()
+        await fixture.hardware.setUnavailable()
+        await fixture.controller.refresh()
+        #expect(fixture.controller.devices[999]?.canControl == true)
+        let input = fixture.input(harness: InputKeyHarness())
+        defer { input.stop() }
+        input.start()
+        #expect(input.automatic.hasBuiltin == false)
+    }
+
     private func waitUntil(_ condition: () -> Bool) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(3))
         while !condition() {
@@ -303,6 +383,11 @@ private final class Fixture {
         controller.prepareForTermination()
         defaults.removePersistentDomain(forName: suite)
     }
+
+    func input(harness: InputKeyHarness, source: InputSourceFixture = .init()) -> BrightnessInputController {
+        BrightnessInputController(brightness: controller, displays: DisplayCatalog(), defaults: defaults,
+            source: source, keyboardDependencies: harness.dependencies, pointer: { 999 }, automaticallyPoll: false)
+    }
 }
 
 private enum FixtureError: Error { case timeout, failedWrite }
@@ -317,10 +402,11 @@ private actor FixtureHardware: BrightnessHardwareProviding {
     private var failAfterChanging = false
     private var blockRead = false
     private var readGate: CheckedContinuation<Void, Never>?
+    private var builtin = false
 
     func scan() -> [HardwareDisplay] {
-        [HardwareDisplay(id: 999, name: "Fixture", uuid: "fixture-display", isBuiltin: false,
-                         signature: "fixture", backend: available ? .ddc : .unavailable,
+        [HardwareDisplay(id: 999, name: "Fixture", uuid: "fixture-display", isBuiltin: builtin,
+                         signature: "fixture", backend: available ? (builtin ? .apple : .ddc) : .unavailable,
                          reading: available ? try? DDCBrightnessReading(current: current, maximum: 100) : nil, error: nil)]
     }
     func read(displayID: UInt32) async throws -> DDCBrightnessReading {
@@ -349,6 +435,7 @@ private actor FixtureHardware: BrightnessHardwareProviding {
     func blockNextWrite() { shouldBlock = true }
     func setUnavailable() { available = false }
     func setCurrent(_ value: UInt16) { current = value }
+    func setBuiltin() { builtin = true }
     func failNextWrite() { shouldFail = true }
     func failAfterChangingNextWrite() { failAfterChanging = true }
     func blockAndFailNextRead() { blockRead = true }
@@ -403,4 +490,41 @@ private final class FixtureEffects: BrightnessEffectsProviding {
         }
         return []
     }
+}
+
+@MainActor
+private final class InputKeyHarness {
+    var route: (@MainActor (BrightnessKeyEvent) -> Bool)?
+    var queued: [@MainActor () -> Void] = []
+    var deferActions = false
+    var dependencies: BrightnessKeyDependencies {
+        .init(isTrusted: { true }, requestTrust: {},
+              makeTap: { [weak self] route, _ in self?.route = route; return InputTapFixture() },
+              schedule: { _, _ in InputCancellationFixture() },
+              observeResume: { _ in InputCancellationFixture() },
+              enqueue: { [weak self] action in
+                  if self?.deferActions == true { self?.queued.append(action) } else { action() }
+              }, now: { 0 })
+    }
+}
+
+@MainActor
+private final class InputTapFixture: BrightnessKeyTap {
+    private(set) var isEnabled = true
+    func cancel() { isEnabled = false }
+}
+
+@MainActor
+private final class InputCancellationFixture: BrightnessKeyCancellation {
+    func cancel() {}
+}
+
+@MainActor
+private final class InputSourceFixture: AutoBrightnessMonitoring {
+    var change: (@MainActor @Sendable (Double?) -> Void)?
+    func observe(displayID: UInt32, identity: String, change: @escaping @MainActor @Sendable (Double?) -> Void) {
+        self.change = change
+    }
+    func poll() async {}
+    func stop() { change = nil }
 }

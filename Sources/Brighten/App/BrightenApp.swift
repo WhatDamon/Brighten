@@ -8,6 +8,7 @@ struct BrightenApp: App {
     @State private var osd: OSDController
     @State private var displays: DisplayCatalog
     @State private var brightness: BrightnessController
+    @State private var input: BrightnessInputController
 
     init() {
         let osd = OSDController()
@@ -16,8 +17,17 @@ struct BrightenApp: App {
         _displays = State(initialValue: displays)
         let brightness = BrightnessController(osd: osd, displays: displays)
         _brightness = State(initialValue: brightness)
-        AppDelegate.onTermination = { [weak brightness] in await brightness?.terminateRestoringEffects() }
-        AppDelegate.onEmergencyTermination = { [weak brightness] in brightness?.prepareForTermination() }
+        let input = BrightnessInputController(brightness: brightness, displays: displays)
+        _input = State(initialValue: input)
+        input.start()
+        AppDelegate.onTermination = { [weak input, weak brightness] in
+            input?.stop()
+            await brightness?.terminateRestoringEffects()
+        }
+        AppDelegate.onEmergencyTermination = { [weak input, weak brightness] in
+            input?.stop()
+            brightness?.prepareForTermination()
+        }
     }
 
     var body: some Scene {
@@ -26,6 +36,7 @@ struct BrightenApp: App {
                 .environment(osd)
                 .environment(displays)
                 .environment(brightness)
+                .environment(input)
         }
         .defaultSize(width: 440, height: 300)
         .windowResizability(.contentSize)
@@ -35,6 +46,7 @@ struct BrightenApp: App {
                 .environment(osd)
                 .environment(displays)
                 .environment(brightness)
+                .environment(input)
         }
         .menuBarExtraStyle(.window)
     }

@@ -32,6 +32,11 @@ final class DisplayCatalog {
             ?? NSScreen.main
     }
 
+    var displayUnderPointer: CGDirectDisplayID? {
+        let pointer = NSEvent.mouseLocation
+        return NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) })?.displayID
+    }
+
     private func refresh() {
         options = NSScreen.screens.compactMap { screen in
             guard let id = screen.displayID else { return nil }

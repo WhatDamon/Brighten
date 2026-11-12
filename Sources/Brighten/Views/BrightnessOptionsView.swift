@@ -27,12 +27,6 @@ struct BrightnessOptionsView: View {
                      ? "开启后，低于 15% 时叠加软件压暗；下一次调节生效。"
                      : "此显示器可选择软件调光；它不会直接调整背光。")
                     .font(.caption).foregroundStyle(.secondary)
-                if !state.hardware.isBuiltin {
-                    Toggle("跟随内建屏幕的自动亮度", isOn: preference(\.followsBuiltin))
-                        .disabled(!state.canControl || !brightness.devices.values.contains(where: { $0.hardware.isBuiltin }))
-                    Text("保留当前亮度差；手动调整会更新差值。")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
             }
             .disabled(state.isChangingMode || state.hdrBoostEnabled || state.needsHDRRecovery)
 

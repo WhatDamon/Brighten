@@ -20,7 +20,9 @@ final class BrightnessController {
     @ObservationIgnored private var modeTasks: [UInt32: Task<Void, Never>] = [:]
     @ObservationIgnored private var requestRevisions: [UInt32: UInt64] = [:]
     @ObservationIgnored private var readingTokens: [UInt32: BrightnessReadToken] = [:]
-    @ObservationIgnored private var followStates: [UInt32: BrightnessFollowState] = [:]
+    @ObservationIgnored var onTopologyChanging: (@MainActor () -> Void)?
+    @ObservationIgnored var onTopologyChanged: (@MainActor () -> Void)?
+    @ObservationIgnored var onManualAdjustment: (@MainActor (UInt32) -> Void)?
     @ObservationIgnored private var heartbeat: Task<Void, Never>?
     @ObservationIgnored private var screenObserver: NSObjectProtocol?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
@@ -57,7 +59,6 @@ final class BrightnessController {
                 tick += 1
                 if tick % 4 == 0 {
                     await self.synchronizeHDRModes()
-                    await self.followBuiltinIfNeeded()
                 }
             }
         }
@@ -71,8 +72,8 @@ final class BrightnessController {
         for task in oldWork { task.cancel() }
         writers.removeAll(); writerTokens.removeAll(); modeTasks.removeAll()
         pending.removeAll(); requestRevisions.removeAll(); readingTokens.removeAll()
-        followStates.removeAll()
         isLoading = true
+        onTopologyChanging?()
         osd.hide()
         for task in oldWork { await task.value }
         guard current == generation else { return }
@@ -98,6 +99,7 @@ final class BrightnessController {
             ))
         })
         isLoading = false
+        onTopologyChanged?()
     }
 
     func setBrightness(_ requested: Double, for id: UInt32, isAutomatic: Bool = false, force: Bool = false) {
@@ -113,7 +115,7 @@ final class BrightnessController {
             if let screen = displays.screen(for: id) {
                 osd.show(value: requested, on: screen, previousValue: previous, maximum: state.maximumLevel)
             }
-            rebaseFollowing(afterManualChange: id)
+            onManualAdjustment?(id)
         }
         guard force || state.level != previous || hadError else { return }
         pending[id] = state.level
@@ -256,7 +258,6 @@ final class BrightnessController {
             do {
                 try preferencesStore.save(preferences, uuid: state.hardware.uuid)
                 devices[id]?.preferences = preferences
-                followStates[id] = nil
             } catch { devices[id]?.error = error.localizedDescription }
             return
         }
@@ -293,7 +294,6 @@ final class BrightnessController {
                 self.devices[id]?.level = level
                 self.devices[id]?.confirmedLevel = level
                 self.devices[id]?.error = nil
-                self.followStates[id] = nil
                 if self.osd.displayID == id { self.osd.hide() }
             } catch {
                 if !Task.isCancelled, self.generation == topology {
@@ -465,28 +465,51 @@ final class BrightnessController {
         }
     }
 
-    private func rebaseFollowing(afterManualChange id: UInt32) {
-        guard let builtin = devices.values.first(where: { $0.hardware.isBuiltin }) else { return }
-        if devices[id]?.hardware.isBuiltin == true {
-            for (otherID, state) in devices where state.preferences.followsBuiltin {
-                followStates[otherID, default: .init()].rebase(builtin: builtin.level, external: state.level)
-            }
-        } else if let state = devices[id], state.preferences.followsBuiltin {
-            followStates[id, default: .init()].rebase(builtin: builtin.level, external: state.level)
+    var acceptsInput: Bool { !isLoading && !isShuttingDown }
+
+    func keyboardTarget(for id: UInt32) -> BrightnessKeyTarget? {
+        guard let state = devices[id] else { return nil }
+        return BrightnessKeyTarget(
+            displayID: id, identity: "\(generation.uuidString)|\(state.hardware.uuid ?? state.hardware.signature)",
+            isBuiltin: state.hardware.isBuiltin, usesExtendedBrightness: state.hdrBoostEnabled,
+            canControl: acceptsInput && state.canControl && !state.isChangingMode
+        )
+    }
+
+    func step(_ direction: BrightnessDirection, fine: Bool, target: BrightnessKeyTarget) {
+        guard let current = keyboardTarget(for: target.displayID), current.identity == target.identity,
+              current.canControl else { return }
+        step(direction, fine: fine, for: target.displayID)
+    }
+
+    var automaticBrightnessDisplays: [AutoBrightnessDisplay] {
+        guard acceptsInput else { return [] }
+        return devices.values.compactMap { state in
+            guard let identity = state.hardware.uuid else { return nil }
+            return AutoBrightnessDisplay(
+                id: state.hardware.id, identity: identity, isBuiltin: state.hardware.isBuiltin,
+                level: state.level, maximum: state.maximumLevel,
+                canControl: state.hardware.isBuiltin
+                    ? state.hardware.canControl && state.hardware.isActive && !state.needsHDRRecovery
+                    : state.canControl,
+                isBusy: state.isWriting || state.isChangingMode
+            )
         }
     }
 
-    private func followBuiltinIfNeeded() async {
-        guard !isLoading, devices.values.contains(where: { $0.preferences.followsBuiltin }) else { return }
-        await synchronizeReadings()
-        guard let builtin = devices.values.first(where: { $0.hardware.isBuiltin }), !builtin.isWriting else { return }
-        for (id, state) in devices where !state.hardware.isBuiltin && state.preferences.followsBuiltin {
-            guard let target = followStates[id, default: .init()].target(
-                builtin: builtin.level, external: state.level, maximum: state.maximumLevel,
-                canApply: state.canControl && !state.isWriting && !state.isChangingMode
-            ) else { continue }
-            setBrightness(target, for: id, isAutomatic: true)
+    func adoptNativeBrightness(_ value: Double, for id: UInt32) {
+        guard acceptsInput, value.isFinite, var state = devices[id], state.hardware.isBuiltin,
+              !state.isWriting, !state.isChangingMode, !state.needsHDRRecovery,
+              let previous = state.confirmed,
+              let raw = try? previous.rawValue(for: value),
+              let reading = try? DDCBrightnessReading(current: raw, maximum: previous.maximum) else { return }
+        state.confirmed = reading
+        if !state.hdrBoostEnabled && !state.hasSoftwareOutput {
+            let logical = BrightnessPipeline.logicalLevel(hardware: reading.normalized, preferences: state.preferences)
+            state.level = logical
+            state.confirmedLevel = logical
         }
+        devices[id] = state
     }
 
     func showOSD(for id: UInt32) {
@@ -510,6 +533,7 @@ final class BrightnessController {
         guard !isShuttingDown else { return [] }
         isShuttingDown = true
         isLoading = true
+        onTopologyChanging?()
         generation = UUID()
         heartbeat?.cancel()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }

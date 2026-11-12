@@ -12,6 +12,7 @@ public struct HardwareDisplay: Identifiable, Sendable {
     public let name: String
     public let uuid: String?
     public let isBuiltin: Bool
+    public let isActive: Bool
     public let signature: String
     public let backend: HardwareBackend
     public let reading: DDCBrightnessReading?
@@ -19,12 +20,13 @@ public struct HardwareDisplay: Identifiable, Sendable {
 
     public var canControl: Bool { backend != .unavailable && reading != nil }
 
-    public init(id: UInt32, name: String, uuid: String?, isBuiltin: Bool, signature: String,
+    public init(id: UInt32, name: String, uuid: String?, isBuiltin: Bool, isActive: Bool = true, signature: String,
                 backend: HardwareBackend, reading: DDCBrightnessReading?, error: String?) {
         self.id = id
         self.name = name
         self.uuid = uuid
         self.isBuiltin = isBuiltin
+        self.isActive = isActive
         self.signature = signature
         self.backend = backend
         self.reading = reading

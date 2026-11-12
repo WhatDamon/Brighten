@@ -35,7 +35,11 @@ public final class DisplayHardware: @unchecked Sendable {
 
     private static func signature(for id: UInt32, symbols: NativeSymbols) -> String {
         let path = symbols.info(for: id)["IODisplayLocation"] as? String ?? ""
-        return "\(symbols.uuid(for: id) ?? "unknown")|\(CGDisplayVendorNumber(id))|\(CGDisplayModelNumber(id))|\(CGDisplaySerialNumber(id))|\(path)"
+        // A builtin activity change invalidates the automatic source (clamshell).
+        // External HDR transitions can briefly change activity without changing
+        // identity; those must not cancel their own mode-switch transaction.
+        let nativeActivity = CGDisplayIsBuiltin(id) != 0 ? CGDisplayIsActive(id) : 1
+        return "\(symbols.uuid(for: id) ?? "unknown")|\(CGDisplayVendorNumber(id))|\(CGDisplayModelNumber(id))|\(CGDisplaySerialNumber(id))|\(path)|\(nativeActivity)"
     }
 
     public func scan() async -> [HardwareDisplay] {
@@ -121,11 +125,11 @@ public final class DisplayHardware: @unchecked Sendable {
                     path: path, vendor: vendor, product: product,
                     serial: CGDisplaySerialNumber(id), transport: transport, reading: reading
                 )
-                return HardwareDisplay(id: id, name: name, uuid: uuid, isBuiltin: isBuiltin,
+                return HardwareDisplay(id: id, name: name, uuid: uuid, isBuiltin: isBuiltin, isActive: CGDisplayIsActive(id) != 0,
                                        signature: Self.signature(for: id, symbols: symbols),
                                        backend: backend, reading: reading, error: nil)
             } catch {
-                return HardwareDisplay(id: id, name: name, uuid: uuid, isBuiltin: isBuiltin,
+                return HardwareDisplay(id: id, name: name, uuid: uuid, isBuiltin: isBuiltin, isActive: CGDisplayIsActive(id) != 0,
                                        signature: Self.signature(for: id, symbols: symbols),
                                        backend: backend, reading: nil, error: error.localizedDescription)
             }

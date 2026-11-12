@@ -10,6 +10,11 @@ final class NativeSymbols {
     typealias DisplayInfo = @convention(c) (UInt32) -> Unmanaged<CFDictionary>?
     typealias GetBrightness = @convention(c) (UInt32, UnsafeMutablePointer<Float>) -> Int32
     typealias SetBrightness = @convention(c) (UInt32, Float) -> Int32
+    typealias BrightnessChange = @convention(c) (
+        UnsafeMutableRawPointer?, UInt32, UnsafeMutableRawPointer?, UnsafeRawPointer?, UnsafeRawPointer?
+    ) -> Void
+    typealias RegisterBrightnessChange = @convention(c) (UInt32, UInt32, BrightnessChange) -> Int32
+    typealias UnregisterBrightnessChange = @convention(c) (UInt32, UInt32) -> Int32
 
     let avCreate: AVCreate?
     let avRead: AVTransfer?
@@ -17,6 +22,8 @@ final class NativeSymbols {
     let displayInfo: DisplayInfo?
     let getBrightness: GetBrightness?
     let setBrightness: SetBrightness?
+    let registerBrightnessChange: RegisterBrightnessChange?
+    let unregisterBrightnessChange: UnregisterBrightnessChange?
     private let images: [UnsafeMutableRawPointer]
 
     init() {
@@ -30,6 +37,8 @@ final class NativeSymbols {
         displayInfo = Self.load(core, "CoreDisplay_DisplayCreateInfoDictionary", as: DisplayInfo.self)
         getBrightness = Self.load(display, "DisplayServicesGetBrightness", as: GetBrightness.self)
         setBrightness = Self.load(display, "DisplayServicesSetBrightness", as: SetBrightness.self)
+        registerBrightnessChange = Self.load(display, "DisplayServicesRegisterForBrightnessChangeNotifications", as: RegisterBrightnessChange.self)
+        unregisterBrightnessChange = Self.load(display, "DisplayServicesUnregisterForBrightnessChangeNotifications", as: UnregisterBrightnessChange.self)
     }
 
     deinit { for image in images { dlclose(image) } }

@@ -40,6 +40,11 @@ safeguards in Brighten. Crisp began as a fork of FreeDisplay; its inherited
 notice is retained below as well. MonitorControl also informs the per-display
 curve and mouse-through shade approach.
 
+The brightness-key parser, event-tap lifecycle, native DisplayServices brightness
+notifications, and relative automatic-brightness behavior also follow these
+projects. Brighten uses its own target validation, deferred routing, event
+ownership, manual-gesture coordination, and capability-based source selection.
+
 Source: https://github.com/didriksg/Crisp
 Revision: d16e970c762437ba0dbfd4f13bbed80b0e5ae893
 
