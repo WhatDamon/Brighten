@@ -20,6 +20,24 @@ public final class DisplayHardware: @unchecked Sendable {
 
     public init() {}
 
+    /// Topology identity only: no DDC requests and no brightness changes. EDR
+    /// headroom notifications must not be mistaken for display replacement.
+    public static func connectedSignatures() -> [UInt32: String] {
+        let symbols = NativeSymbols()
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(0, nil, &count) == .success else { return [:] }
+        var ids = [UInt32](repeating: 0, count: Int(count))
+        guard CGGetOnlineDisplayList(count, &ids, &count) == .success else { return [:] }
+        return Dictionary(uniqueKeysWithValues: ids.prefix(Int(count)).map {
+            ($0, signature(for: $0, symbols: symbols))
+        })
+    }
+
+    private static func signature(for id: UInt32, symbols: NativeSymbols) -> String {
+        let path = symbols.info(for: id)["IODisplayLocation"] as? String ?? ""
+        return "\(symbols.uuid(for: id) ?? "unknown")|\(CGDisplayVendorNumber(id))|\(CGDisplayModelNumber(id))|\(CGDisplaySerialNumber(id))|\(path)"
+    }
+
     public func scan() async -> [HardwareDisplay] {
         (try? await queue.perform { self.scanSynchronously() }) ?? []
     }
@@ -79,6 +97,8 @@ public final class DisplayHardware: @unchecked Sendable {
             let path = info["IODisplayLocation"] as? String ?? ""
             let vendor = CGDisplayVendorNumber(id)
             let product = CGDisplayModelNumber(id)
+            let uuid = symbols.uuid(for: id)
+            let isBuiltin = CGDisplayIsBuiltin(id) != 0
             var backend: HardwareBackend = .unavailable
             do {
                 let transport: IOAVTransport?
@@ -101,9 +121,13 @@ public final class DisplayHardware: @unchecked Sendable {
                     path: path, vendor: vendor, product: product,
                     serial: CGDisplaySerialNumber(id), transport: transport, reading: reading
                 )
-                return HardwareDisplay(id: id, name: name, backend: backend, reading: reading, error: nil)
+                return HardwareDisplay(id: id, name: name, uuid: uuid, isBuiltin: isBuiltin,
+                                       signature: Self.signature(for: id, symbols: symbols),
+                                       backend: backend, reading: reading, error: nil)
             } catch {
-                return HardwareDisplay(id: id, name: name, backend: backend, reading: nil, error: error.localizedDescription)
+                return HardwareDisplay(id: id, name: name, uuid: uuid, isBuiltin: isBuiltin,
+                                       signature: Self.signature(for: id, symbols: symbols),
+                                       backend: backend, reading: nil, error: error.localizedDescription)
             }
         }
     }

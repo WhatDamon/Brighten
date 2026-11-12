@@ -15,5 +15,6 @@ let package = Package(
         .executableTarget(name: "BrightenDDCProbe", dependencies: ["BrightenHardware"]),
         .testTarget(name: "BrightenCoreTests", dependencies: ["BrightenCore"]),
         .testTarget(name: "BrightenHardwareTests", dependencies: ["BrightenHardware"]),
+        .testTarget(name: "BrightenTests", dependencies: ["Brighten", "BrightenCore", "BrightenHardware"]),
     ]
 )

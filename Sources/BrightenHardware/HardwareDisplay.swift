@@ -10,11 +10,26 @@ public enum HardwareBackend: String, Sendable {
 public struct HardwareDisplay: Identifiable, Sendable {
     public let id: UInt32
     public let name: String
+    public let uuid: String?
+    public let isBuiltin: Bool
+    public let signature: String
     public let backend: HardwareBackend
     public let reading: DDCBrightnessReading?
     public let error: String?
 
     public var canControl: Bool { backend != .unavailable && reading != nil }
+
+    public init(id: UInt32, name: String, uuid: String?, isBuiltin: Bool, signature: String,
+                backend: HardwareBackend, reading: DDCBrightnessReading?, error: String?) {
+        self.id = id
+        self.name = name
+        self.uuid = uuid
+        self.isBuiltin = isBuiltin
+        self.signature = signature
+        self.backend = backend
+        self.reading = reading
+        self.error = error
+    }
 }
 
 enum HardwareError: Error, LocalizedError {

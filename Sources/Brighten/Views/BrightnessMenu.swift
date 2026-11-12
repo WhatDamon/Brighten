@@ -47,8 +47,9 @@ struct BrightnessMenu: View {
     }
 
     private func status(for state: DisplayBrightnessState) -> String {
-        if state.hardware.backend == .unavailable { return "这块显示器暂不支持亮度控制" }
+        if state.isChangingMode { return "正在切换显示模式…" }
+        if !state.canControl { return "可在亮度窗口中启用软件调光" }
         if state.error != nil { return "亮度读取或写入失败，请重新读取" }
-        return state.isWriting ? "正在调整亮度…" : state.hardware.backend.rawValue
+        return state.isWriting ? "正在调整亮度…" : state.backendDescription
     }
 }

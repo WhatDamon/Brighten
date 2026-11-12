@@ -20,7 +20,7 @@ struct BrightnessOSDView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: BrightnessLevel(presentation.level)?.symbolName ?? "sun.min.fill")
+            Image(systemName: BrightnessLevel(presentation.level / presentation.maximum)?.symbolName ?? "sun.min.fill")
                 .font(.system(size: OSDStyle.symbolSize, weight: .regular))
                 .frame(width: OSDStyle.symbolSize)
                 .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
@@ -31,12 +31,12 @@ struct BrightnessOSDView: View {
                 )
                 .accessibilityHidden(true)
             ZStack {
-                BrightnessTrack(level: presentation.level)
+                BrightnessTrack(level: presentation.level / presentation.maximum)
                     .opacity(isInteractive ? 0 : 1)
                     .accessibilityHidden(isInteractive)
                 Slider(
                     value: Binding(get: { presentation.level }, set: onValueChange),
-                    in: 0...1,
+                    in: 0...presentation.maximum,
                     onEditingChanged: onEditingChange
                 ) {
                     Text("显示器亮度")

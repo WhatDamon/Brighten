@@ -7,6 +7,7 @@ import SwiftUI
 @Observable
 final class OSDPresentation {
     var level = 0.5
+    var maximum = 1.0
     var isVisible = false
     var isHovered = false
     var isEditing = false
@@ -37,7 +38,9 @@ final class OSDController {
         }
     }
 
-    func show(value: Double, on screen: NSScreen, previousValue: Double? = nil) {
+    func show(value: Double, on screen: NSScreen, previousValue: Double? = nil, maximum: Double = 1) {
+        guard maximum.isFinite, maximum > 0 else { return }
+        presentation.maximum = maximum
         guard apply(value: value, previousValue: previousValue) else { return }
         if !presentation.isVisible || displayID != screen.displayID {
             hoverGate = OSDHoverGate(pointerAtPresentation: NSEvent.mouseLocation)
@@ -78,9 +81,9 @@ final class OSDController {
 
     @discardableResult
     private func apply(value: Double, previousValue: Double? = nil) -> Bool {
-        guard let previous = BrightnessLevel(previousValue ?? presentation.level),
-              let update = BrightnessUpdate(from: previous, requested: value) else { return false }
-        presentation.level = update.level.value
+        guard let previous = BrightnessLevel((previousValue ?? presentation.level) / presentation.maximum),
+              let update = BrightnessUpdate(from: previous, requested: value / presentation.maximum) else { return false }
+        presentation.level = update.level.value * presentation.maximum
         if update.isUpperLimitAttempt { presentation.upperLimitAttempt &+= 1 }
         return true
     }

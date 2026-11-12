@@ -25,10 +25,12 @@ struct BrightnessView: View {
                     BrightnessSliderRow(displayID: id, state: state) { editing in
                         editingDisplayID = editing ? id : nil
                     }
-                    Text(state.error ?? (state.isWriting ? "正在调整亮度…" : "\(state.hardware.backend.rawValue) · 已从显示器读取"))
+                    Text(state.error ?? (state.isChangingMode ? "正在切换显示模式…" :
+                        state.isWriting ? "正在调整亮度…" : state.backendDescription))
                         .font(.caption)
                         .foregroundStyle(state.error == nil ? .secondary : Color.orange)
                         .fixedSize(horizontal: false, vertical: true)
+                    BrightnessOptionsView(displayID: id, state: state)
                 } else {
                     Text("未找到所选显示器。")
                         .foregroundStyle(.secondary)
@@ -80,7 +82,7 @@ struct BrightnessSliderRow: View {
                 value: Binding(
                     get: { brightness.devices[displayID]?.level ?? state.level },
                     set: { brightness.setBrightness($0, for: displayID) }
-                ), in: 0...1, onEditingChanged: onEditing
+                ), in: 0...state.maximumLevel, onEditingChanged: onEditing
             ) { Text("\(state.hardware.name)亮度") }
             .labelsHidden()
             Button("调高亮度", systemImage: "sun.max.fill") {
@@ -93,6 +95,6 @@ struct BrightnessSliderRow: View {
                 .monospacedDigit()
                 .frame(width: 42, alignment: .trailing)
         }
-        .disabled(!state.canControl || brightness.isLoading)
+        .disabled(!state.canControl || brightness.isLoading || state.isChangingMode)
     }
 }

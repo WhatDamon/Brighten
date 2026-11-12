@@ -3,162 +3,387 @@ import BrightenCore
 import BrightenHardware
 import Observation
 
-struct DisplayBrightnessState {
-    let hardware: HardwareDisplay
-    var confirmed: DDCBrightnessReading?
-    var level: Double
-    var isWriting = false
-    var error: String?
-
-    var canControl: Bool { hardware.canControl }
-}
-
 @MainActor
 @Observable
 final class BrightnessController {
     private(set) var devices: [UInt32: DisplayBrightnessState] = [:]
     private(set) var isLoading = true
-    @ObservationIgnored private let hardware = DisplayHardware()
+    @ObservationIgnored private let hardware: any BrightnessHardwareProviding
+    @ObservationIgnored private let effects: any BrightnessEffectsProviding
+    @ObservationIgnored private let preferencesStore: BrightnessPreferencesStore
     @ObservationIgnored private let osd: OSDController
     @ObservationIgnored private let displays: DisplayCatalog
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored private var pending: [UInt32: Double] = [:]
     @ObservationIgnored private var writers: [UInt32: Task<Void, Never>] = [:]
+    @ObservationIgnored private var writerTokens: [UInt32: UUID] = [:]
+    @ObservationIgnored private var modeTasks: [UInt32: Task<Void, Never>] = [:]
     @ObservationIgnored private var requestRevisions: [UInt32: UInt64] = [:]
     @ObservationIgnored private var readingTokens: [UInt32: BrightnessReadToken] = [:]
+    @ObservationIgnored private var followStates: [UInt32: BrightnessFollowState] = [:]
+    @ObservationIgnored private var heartbeat: Task<Void, Never>?
     @ObservationIgnored private var screenObserver: NSObjectProtocol?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private var isShuttingDown = false
 
-    init(osd: OSDController, displays: DisplayCatalog) {
+    init(osd: OSDController, displays: DisplayCatalog,
+         hardware: any BrightnessHardwareProviding = DisplayHardware(),
+         effects: any BrightnessEffectsProviding = DisplayEffectsController(),
+         preferencesStore: BrightnessPreferencesStore = .init(), startAutomatically: Bool = true) {
         self.osd = osd
         self.displays = displays
+        self.hardware = hardware
+        self.effects = effects
+        self.preferencesStore = preferencesStore
         osd.onLevelChange = { [weak self] id, level in self?.setBrightness(level, for: id) }
+        guard startAutomatically else { return }
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in await self?.refresh() }
+            Task { @MainActor in await self?.screenParametersChanged() }
         }
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in await self?.synchronizeReadings() }
+            Task { @MainActor in await self?.refresh() }
         }
         Task { [weak self] in await self?.refresh() }
+        heartbeat = Task { [weak self] in
+            var tick = 0
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                guard let self else { return }
+                self.updateBoostLayers()
+                tick += 1
+                if tick % 4 == 0 {
+                    await self.synchronizeHDRModes()
+                    await self.followBuiltinIfNeeded()
+                }
+            }
+        }
     }
 
     func refresh() async {
+        guard !isShuttingDown else { return }
         generation = UUID()
         let current = generation
-        for writer in writers.values { writer.cancel() }
-        writers.removeAll()
-        pending.removeAll()
-        requestRevisions.removeAll()
-        readingTokens.removeAll()
+        let oldWork = Array(writers.values) + Array(modeTasks.values)
+        for task in oldWork { task.cancel() }
+        writers.removeAll(); writerTokens.removeAll(); modeTasks.removeAll()
+        pending.removeAll(); requestRevisions.removeAll(); readingTokens.removeAll()
+        followStates.removeAll()
         isLoading = true
         osd.hide()
+        for task in oldWork { await task.value }
+        guard current == generation else { return }
+        let restorationErrors = await effects.restoreAllAndWait()
+        guard current == generation else { return }
         let connected = await hardware.scan()
         guard current == generation else { return }
-        devices = Dictionary(uniqueKeysWithValues: connected.map {
-            ($0.id, DisplayBrightnessState(
-                hardware: $0, confirmed: $0.reading,
-                level: $0.reading?.normalized ?? 0, error: $0.error
+        devices = Dictionary(uniqueKeysWithValues: connected.map { device in
+            let preferences = preferencesStore.load(uuid: device.uuid)
+            let capability = effects.hdrCapability(for: device.id, isBuiltin: device.isBuiltin)
+            let hdrMode = effects.hdrMode(for: device.id)
+            let level = hdrMode == true ? 1 : device.reading.map {
+                BrightnessPipeline.logicalLevel(hardware: $0.normalized, preferences: preferences)
+            } ?? 1
+            return (device.id, DisplayBrightnessState(
+                hardware: device, confirmed: device.reading, level: level, confirmedLevel: level,
+                preferences: preferences,
+                hdrCapability: capability,
+                externalHDRActive: !device.isBuiltin && hdrMode == true,
+                needsHDRRecovery: !restorationErrors.isEmpty || (!device.isBuiltin && hdrMode == nil),
+                error: restorationErrors.first ?? (!device.isBuiltin && hdrMode == nil
+                    ? "无法确认显示器的 HDR 模式，亮度写入已暂停。" : device.canControl ? device.error : nil)
             ))
         })
         isLoading = false
     }
 
-    func setBrightness(_ requested: Double, for id: UInt32) {
-        guard !isLoading, var state = devices[id], state.canControl,
-              let range = state.confirmed, let level = BrightnessLevel(requested),
-              let rawValue = try? range.rawValue(for: level.value),
-              let oldRawValue = try? range.rawValue(for: state.level),
-              let screen = displays.screen(for: id) else { return }
+    func setBrightness(_ requested: Double, for id: UInt32, isAutomatic: Bool = false, force: Bool = false) {
+        guard !isShuttingDown, !isLoading, requested.isFinite, var state = devices[id], state.canControl,
+              !state.isChangingMode else { return }
+        let previous = state.level
         let hadError = state.error != nil
         requestRevisions[id, default: 0] &+= 1
-        let previous = state.level
-        state.level = Double(rawValue) / Double(range.maximum)
+        state.level = min(state.maximumLevel, max(0, requested))
         state.error = nil
         devices[id] = state
-        osd.show(value: requested > 1 ? requested : state.level, on: screen, previousValue: previous)
-        guard rawValue != oldRawValue || hadError else { return }
+        if !isAutomatic {
+            if let screen = displays.screen(for: id) {
+                osd.show(value: requested, on: screen, previousValue: previous, maximum: state.maximumLevel)
+            }
+            rebaseFollowing(afterManualChange: id)
+        }
+        guard force || state.level != previous || hadError else { return }
         pending[id] = state.level
         devices[id]?.isWriting = true
-        guard writers[id] == nil else { return }
+        startWriter(for: id)
+    }
 
-        let current = generation
+    private func startWriter(for id: UInt32) {
+        guard writers[id] == nil else { return }
+        let topology = generation
+        let token = UUID()
+        writerTokens[id] = token
         writers[id] = Task { [weak self] in
             guard let self else { return }
             defer {
-                if self.generation == current {
+                if self.generation == topology, self.writerTokens[id] == token {
                     self.writers[id] = nil
+                    self.writerTokens[id] = nil
                     self.devices[id]?.isWriting = false
                 }
             }
-            do { try await Task.sleep(for: .milliseconds(35)) }
-            catch { return }
-            while !Task.isCancelled, self.generation == current,
-                  let target = self.pending.removeValue(forKey: id) {
-                do {
-                    let confirmed = try await self.hardware.write(displayID: id, level: target)
-                    guard !Task.isCancelled, self.generation == current else { return }
-                    self.devices[id]?.confirmed = confirmed
-                    self.devices[id]?.error = nil
-                    if self.pending[id] == nil {
-                        self.devices[id]?.level = confirmed.normalized
-                        if self.osd.displayID == id, self.osd.presentation.isVisible {
-                            self.osd.update(value: confirmed.normalized)
+            do {
+                try await Task.sleep(for: .milliseconds(35))
+                while self.generation == topology, let target = self.pending.removeValue(forKey: id) {
+                    try Task.checkCancellation()
+                    guard let state = self.devices[id] else { return }
+                    var samples = state.preferences.smoothTransitions
+                        ? BrightnessTransition.samples(from: state.confirmedLevel, to: target) : [target]
+                    if samples.isEmpty { samples = [target] }
+                    for sample in samples {
+                        try Task.checkCancellation()
+                        guard self.generation == topology else { return }
+                        if self.pending[id] != nil { break }
+                        do { try await self.apply(sample, for: id, topology: topology) }
+                        catch {
+                            try Task.checkCancellation()
+                            guard self.generation == topology else { return }
+                            // A newer request may still succeed after an older
+                            // transient failure; leave it for the next pump turn.
+                            if self.pending[id] != nil { break }
+                            throw error
+                        }
+                        if self.pending[id] == nil, sample == target {
+                            let confirmed = self.devices[id]?.confirmedLevel ?? target
+                            self.devices[id]?.level = confirmed
+                            if self.osd.displayID == id, self.osd.presentation.isVisible {
+                                self.osd.update(value: confirmed)
+                            }
+                        }
+                        if sample != target { try await Task.sleep(for: .milliseconds(35)) }
+                    }
+                }
+            } catch {
+                guard !Task.isCancelled, self.generation == topology else { return }
+                self.pending[id] = nil
+                let rollbackLevel = self.devices[id]?.confirmedLevel ?? 0
+                self.devices[id]?.level = rollbackLevel
+                self.devices[id]?.error = error.localizedDescription
+                if self.osd.displayID == id { self.osd.hide() }
+            }
+        }
+    }
+
+    private func output(for level: Double, state: DisplayBrightnessState) -> BrightnessOutput? {
+        BrightnessPipeline.output(
+            level: level, preferences: state.preferences, hardwareAvailable: state.hardware.canControl,
+            nativeDisplay: state.hardware.isBuiltin, hdrBoostEnabled: state.hdrBoostEnabled,
+            headroom: effects.currentHeadroom(for: state.hardware.id), externalHDRActive: state.externalHDRActive
+        )
+    }
+
+    private func apply(_ level: Double, for id: UInt32, topology: UUID) async throws {
+        guard let state = devices[id], let output = output(for: level, state: state) else { return }
+        var actual = state.confirmed
+        if let hardwareLevel = output.hardwareLevel {
+            let requestedRaw = try actual?.rawValue(for: hardwareLevel)
+            if actual == nil || requestedRaw != actual?.current {
+                do { actual = try await hardware.write(displayID: id, level: hardwareLevel) }
+                catch {
+                    try Task.checkCancellation()
+                    guard generation == topology else { throw CancellationError() }
+                    // The command may have reached the panel even though its
+                    // verification failed. Read once before presenting rollback.
+                    if let fresh = try? await hardware.read(displayID: id), generation == topology {
+                        devices[id]?.confirmed = fresh
+                        if !state.hasSoftwareOutput {
+                            devices[id]?.confirmedLevel = BrightnessPipeline.logicalLevel(
+                                hardware: fresh.normalized, preferences: state.preferences)
                         }
                     }
-                } catch {
-                    guard !Task.isCancelled, self.generation == current else { return }
+                    throw error
+                }
+            }
+        }
+        try Task.checkCancellation()
+        guard generation == topology else { throw CancellationError() }
+        // A verified hardware result survives a later software-layer failure.
+        devices[id]?.confirmed = actual
+        do {
+            try effects.apply(displayID: id, gammaFactor: output.gammaFactor,
+                              shadeOpacity: output.shadeOpacity, edrFactor: output.edrFactor)
+        } catch {
+            // If cleanup itself fails, retain the last known output and report
+            // both failures instead of claiming the display has been restored.
+            do { try effects.apply(displayID: id, gammaFactor: nil, shadeOpacity: nil, edrFactor: nil) }
+            catch let cleanupError {
+                throw BrightnessControlError.cleanup(error.localizedDescription, cleanupError.localizedDescription)
+            }
+            devices[id]?.hasSoftwareOutput = false
+            if let actual, !state.externalHDRActive, !state.hdrBoostEnabled {
+                devices[id]?.confirmedLevel = BrightnessPipeline.logicalLevel(
+                    hardware: actual.normalized, preferences: state.preferences)
+            } else { devices[id]?.confirmedLevel = 1 }
+            throw error
+        }
+        let software = output.gammaFactor != nil || output.shadeOpacity != nil || output.edrFactor != nil
+        devices[id]?.hasSoftwareOutput = software
+        devices[id]?.confirmedLevel = software || state.hdrBoostEnabled || state.externalHDRActive ? level : actual.map {
+            BrightnessPipeline.logicalLevel(hardware: $0.normalized, preferences: state.preferences)
+        } ?? level
+        devices[id]?.error = nil
+    }
+
+    func step(_ direction: BrightnessDirection, fine: Bool = false, for id: UInt32) {
+        guard let state = devices[id], let target = BrightnessPipeline.next(
+            from: state.level, direction: direction, fine: fine,
+            hardwareMaximum: state.confirmed?.maximum ?? 10_000, preferences: state.preferences,
+            hardwareAvailable: state.hardware.canControl, nativeDisplay: state.hardware.isBuiltin,
+            hdrBoostEnabled: state.hdrBoostEnabled, headroom: effects.currentHeadroom(for: id),
+            externalHDRActive: state.externalHDRActive
+        ) else { return }
+        setBrightness(target, for: id)
+    }
+
+    func setPreferences(_ preferences: BrightnessPreferences, for id: UInt32) {
+        guard !isShuttingDown, !isLoading, let state = devices[id], !state.isChangingMode, !state.hdrBoostEnabled,
+              !state.needsHDRRecovery else { return }
+        if preferences.curveExponent == state.preferences.curveExponent,
+           preferences.softwareDimming == state.preferences.softwareDimming {
+            do {
+                try preferencesStore.save(preferences, uuid: state.hardware.uuid)
+                devices[id]?.preferences = preferences
+                followStates[id] = nil
+            } catch { devices[id]?.error = error.localizedDescription }
+            return
+        }
+        let previousWriter = writers[id]
+        cancelWriter(for: id)
+        devices[id]?.isChangingMode = true
+        let topology = generation
+        modeTasks[id] = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                if self.generation == topology {
+                    self.devices[id]?.isChangingMode = false
+                    self.modeTasks[id] = nil
+                }
+            }
+            await previousWriter?.value
+            do {
+                try Task.checkCancellation()
+                guard self.generation == topology else { return }
+                var actual = state.confirmed
+                if previousWriter != nil, state.hardware.canControl {
+                    actual = try await self.hardware.read(displayID: id)
+                }
+                try Task.checkCancellation()
+                guard self.generation == topology else { return }
+                try self.effects.restore(displayID: id)
+                try self.preferencesStore.save(preferences, uuid: state.hardware.uuid)
+                self.devices[id]?.preferences = preferences
+                self.devices[id]?.confirmed = actual
+                self.devices[id]?.hasSoftwareOutput = false
+                let level = state.externalHDRActive ? 1 : actual.map {
+                    BrightnessPipeline.logicalLevel(hardware: $0.normalized, preferences: preferences)
+                } ?? 1
+                self.devices[id]?.level = level
+                self.devices[id]?.confirmedLevel = level
+                self.devices[id]?.error = nil
+                self.followStates[id] = nil
+                if self.osd.displayID == id { self.osd.hide() }
+            } catch {
+                if !Task.isCancelled, self.generation == topology {
                     self.devices[id]?.error = error.localizedDescription
-                    if self.pending[id] == nil {
-                        self.devices[id]?.level = self.devices[id]?.confirmed?.normalized ?? 0
-                        if self.osd.displayID == id { self.osd.hide() }
-                    }
                 }
             }
         }
     }
 
-    func step(_ direction: BrightnessDirection, fine: Bool = false, for id: UInt32) {
-        guard let state = devices[id], let range = state.confirmed,
-              let target = BrightnessSteps.next(
-                from: state.level, direction: direction, fine: fine, maximum: range.maximum
-              ) else { return }
-        setBrightness(target, for: id)
+    func setHDRBoost(_ enabled: Bool, for id: UInt32) {
+        guard !isShuttingDown, !isLoading, let state = devices[id], !state.isChangingMode,
+              !enabled || state.hdrFailureReason == nil,
+              state.hdrCapability.canBoost || !enabled else { return }
+        let previousWriter = writers[id]
+        cancelWriter(for: id)
+        devices[id]?.isChangingMode = true
+        requestRevisions[id, default: 0] &+= 1
+        if !enabled {
+            devices[id]?.hdrBoostEnabled = false
+            devices[id]?.level = min(1, state.level)
+            if osd.displayID == id { osd.hide() }
+        }
+        let topology = generation
+        modeTasks[id] = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                if self.generation == topology {
+                    self.devices[id]?.isChangingMode = false
+                    self.modeTasks[id] = nil
+                }
+            }
+            await previousWriter?.value
+            do {
+                try Task.checkCancellation()
+                guard self.generation == topology else { return }
+                if enabled {
+                    try self.effects.apply(displayID: id, gammaFactor: nil, shadeOpacity: nil, edrFactor: nil)
+                    try await self.effects.enableHDR(for: id, isBuiltin: state.hardware.isBuiltin)
+                }
+                else { try await self.effects.disableHDR(for: id) }
+                try Task.checkCancellation()
+                guard self.generation == topology else { return }
+                guard let hdrMode = self.effects.hdrMode(for: id) else {
+                    throw BrightnessControlError.unknownHDRMode
+                }
+                self.devices[id]?.hdrBoostEnabled = enabled
+                let capability = self.effects.hdrCapability(for: id, isBuiltin: state.hardware.isBuiltin)
+                self.devices[id]?.hdrCapability = capability
+                self.devices[id]?.externalHDRActive = !state.hardware.isBuiltin && hdrMode
+                self.devices[id]?.needsHDRRecovery = false
+                self.devices[id]?.hasSoftwareOutput = false
+                self.devices[id]?.isChangingMode = false
+                let target = min(enabled ? 2 : 1, self.devices[id]?.level ?? 1)
+                self.setBrightness(target, for: id, force: true)
+            } catch {
+                guard !Task.isCancelled, self.generation == topology else { return }
+                // A partial mode failure leaves no safe assumption about the
+                // active link. Explicit restoration must succeed before DDC resumes.
+                self.devices[id]?.needsHDRRecovery = true
+                if enabled { self.devices[id]?.hdrFailureReason = "HDR 激活未通过验证。恢复显示模式后，可重新读取并检测。" }
+                self.devices[id]?.error = error.localizedDescription
+            }
+        }
     }
 
-    /// Updates cached levels without re-enumerating services or setting brightness.
     func synchronizeReadings() async {
         guard !isLoading else { return }
         let topology = generation
-        let ids = Array(devices.keys)
-        for id in ids {
+        for id in Array(devices.keys) {
             guard generation == topology, !Task.isCancelled else { return }
-            guard devices[id]?.canControl == true,
+            guard devices[id]?.hardware.canControl == true, devices[id]?.isChangingMode == false,
+                  devices[id]?.needsHDRRecovery == false,
                   writers[id] == nil, pending[id] == nil, readingTokens[id] == nil else { continue }
             let token = readToken(for: id)
             readingTokens[id] = token
             do {
                 let value = try await hardware.read(displayID: id)
-                if !Task.isCancelled, token.canAdopt(
-                    current: readToken(for: id),
-                    hasOutstandingWrite: writers[id] != nil || pending[id] != nil
-                ) {
+                if !Task.isCancelled, token.canAdopt(current: readToken(for: id), hasOutstandingWrite: writers[id] != nil) {
                     devices[id]?.confirmed = value
-                    devices[id]?.level = value.normalized
+                    if let state = devices[id], !state.hasSoftwareOutput, !state.hdrBoostEnabled, !state.externalHDRActive {
+                        let logical = BrightnessPipeline.logicalLevel(hardware: value.normalized, preferences: state.preferences)
+                        devices[id]?.level = logical
+                        devices[id]?.confirmedLevel = logical
+                    }
                     devices[id]?.error = nil
-                    if osd.displayID == id, osd.presentation.isVisible { osd.update(value: value.normalized) }
                 }
-            } catch is CancellationError {
-                // SwiftUI cancels panel/menu tasks when they close. This is not
-                // a hardware failure; retain the last confirmed display state.
-            } catch {
-                if !Task.isCancelled, token.canAdopt(
-                    current: readToken(for: id),
-                    hasOutstandingWrite: writers[id] != nil || pending[id] != nil
-                ) { devices[id]?.error = error.localizedDescription }
+            } catch is CancellationError {} catch {
+                if !Task.isCancelled, token.canAdopt(current: readToken(for: id), hasOutstandingWrite: writers[id] != nil) {
+                    devices[id]?.error = error.localizedDescription
+                }
             }
             if readingTokens[id] == token { readingTokens[id] = nil }
         }
@@ -168,9 +393,133 @@ final class BrightnessController {
         BrightnessReadToken(topology: generation, request: requestRevisions[id, default: 0])
     }
 
+    private func cancelWriter(for id: UInt32) {
+        writers[id]?.cancel(); writers[id] = nil; writerTokens[id] = nil; pending[id] = nil
+        devices[id]?.isWriting = false
+        requestRevisions[id, default: 0] &+= 1
+    }
+
+    private func screenParametersChanged() async {
+        guard !isLoading else { return }
+        let current = Dictionary(uniqueKeysWithValues: devices.map { ($0.key, $0.value.hardware.signature) })
+        if DisplayHardware.connectedSignatures() != current { await refresh() }
+        else {
+            await synchronizeHDRModes()
+            updateBoostLayers()
+        }
+    }
+
+    func synchronizeHDRModes() async {
+        guard !isShuttingDown, !isLoading else { return }
+        let topology = generation
+        for (id, state) in devices where !state.hardware.isBuiltin && !state.isChangingMode && !state.needsHDRRecovery {
+            let capability = effects.hdrCapability(for: id, isBuiltin: false)
+            guard let active = effects.hdrMode(for: id) else {
+                cancelWriter(for: id)
+                devices[id]?.needsHDRRecovery = true
+                devices[id]?.error = BrightnessControlError.unknownHDRMode.localizedDescription
+                continue
+            }
+            devices[id]?.hdrCapability = capability
+            guard active != state.externalHDRActive else { continue }
+            let previousWriter = writers[id]
+            cancelWriter(for: id)
+            devices[id]?.isChangingMode = true
+            devices[id]?.externalHDRActive = active
+            devices[id]?.hdrBoostEnabled = false
+            await previousWriter?.value
+            guard generation == topology, !Task.isCancelled else { return }
+            do {
+                try effects.restore(displayID: id)
+                devices[id]?.hasSoftwareOutput = false
+                let reading = !active && state.hardware.canControl ? try await hardware.read(displayID: id) : nil
+                guard generation == topology, !Task.isCancelled else { return }
+                if let reading { devices[id]?.confirmed = reading }
+                let logical = reading.map {
+                    BrightnessPipeline.logicalLevel(hardware: $0.normalized, preferences: state.preferences)
+                } ?? 1
+                devices[id]?.level = logical
+                devices[id]?.confirmedLevel = logical
+            } catch {
+                guard generation == topology, !Task.isCancelled else { return }
+                devices[id]?.needsHDRRecovery = true
+                devices[id]?.error = error.localizedDescription
+            }
+            guard generation == topology, !Task.isCancelled else { return }
+            devices[id]?.isChangingMode = false
+        }
+    }
+
+    private func updateBoostLayers() {
+        guard !isLoading else { return }
+        for (id, state) in devices where state.hdrBoostEnabled && !state.isChangingMode && !state.isWriting {
+            guard let output = output(for: state.confirmedLevel, state: state) else { continue }
+            do {
+                try effects.apply(displayID: id, gammaFactor: output.gammaFactor,
+                                  shadeOpacity: output.shadeOpacity, edrFactor: output.edrFactor)
+            } catch {
+                devices[id]?.hdrBoostEnabled = false
+                devices[id]?.needsHDRRecovery = true
+                devices[id]?.error = error.localizedDescription
+            }
+        }
+    }
+
+    private func rebaseFollowing(afterManualChange id: UInt32) {
+        guard let builtin = devices.values.first(where: { $0.hardware.isBuiltin }) else { return }
+        if devices[id]?.hardware.isBuiltin == true {
+            for (otherID, state) in devices where state.preferences.followsBuiltin {
+                followStates[otherID, default: .init()].rebase(builtin: builtin.level, external: state.level)
+            }
+        } else if let state = devices[id], state.preferences.followsBuiltin {
+            followStates[id, default: .init()].rebase(builtin: builtin.level, external: state.level)
+        }
+    }
+
+    private func followBuiltinIfNeeded() async {
+        guard !isLoading, devices.values.contains(where: { $0.preferences.followsBuiltin }) else { return }
+        await synchronizeReadings()
+        guard let builtin = devices.values.first(where: { $0.hardware.isBuiltin }), !builtin.isWriting else { return }
+        for (id, state) in devices where !state.hardware.isBuiltin && state.preferences.followsBuiltin {
+            guard let target = followStates[id, default: .init()].target(
+                builtin: builtin.level, external: state.level, maximum: state.maximumLevel,
+                canApply: state.canControl && !state.isWriting && !state.isChangingMode
+            ) else { continue }
+            setBrightness(target, for: id, isAutomatic: true)
+        }
+    }
+
     func showOSD(for id: UInt32) {
         guard !isLoading, let state = devices[id], state.canControl,
               let screen = displays.screen(for: id) else { return }
-        osd.show(value: state.level, on: screen)
+        osd.show(value: state.level, on: screen, maximum: state.maximumLevel)
+    }
+
+    func prepareForTermination() {
+        _ = beginShutdown()
+        _ = effects.restoreAll()
+    }
+
+    func terminateRestoringEffects() async {
+        let work = beginShutdown()
+        for task in work { await task.value }
+        _ = await effects.restoreAllAndWait()
+    }
+
+    private func beginShutdown() -> [Task<Void, Never>] {
+        guard !isShuttingDown else { return [] }
+        isShuttingDown = true
+        isLoading = true
+        generation = UUID()
+        heartbeat?.cancel()
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        screenObserver = nil
+        wakeObserver = nil
+        let work = Array(writers.values) + Array(modeTasks.values)
+        for task in work { task.cancel() }
+        pending.removeAll()
+        osd.hide()
+        return work
     }
 }

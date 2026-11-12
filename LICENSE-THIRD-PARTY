@@ -32,10 +32,13 @@ SOFTWARE.
 
 # Crisp and FreeDisplay
 
-Brightness stepping, refresh behavior, and bounded retry design are informed by
-Crisp, with additional hardware quantization and exact readback safeguards in
-Brighten. Crisp began as a fork of FreeDisplay; its inherited notice is retained
-below as well.
+Brightness stepping, refresh behavior, bounded retries, low-range software
+dimming, HDR transfer-table mapping, Metal EDR composition, and the optional
+MonitorPanel bridge are informed by or adapted from Crisp, with additional
+hardware quantization, exact readback, calibration ownership, and restoration
+safeguards in Brighten. Crisp began as a fork of FreeDisplay; its inherited
+notice is retained below as well. MonitorControl also informs the per-display
+curve and mouse-through shade approach.
 
 Source: https://github.com/didriksg/Crisp
 Revision: d16e970c762437ba0dbfd4f13bbed80b0e5ae893

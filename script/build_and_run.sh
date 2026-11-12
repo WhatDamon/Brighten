@@ -15,6 +15,14 @@ esac
 
 cd "$PROJECT_ROOT"
 pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+for attempt in {1..40}; do
+    pgrep -x "$APP_NAME" >/dev/null || break
+    sleep 0.2
+done
+if pgrep -x "$APP_NAME" >/dev/null; then
+    echo "$APP_NAME is still restoring display settings; retry after it exits." >&2
+    exit 1
+fi
 swift build
 BUILD_DIRECTORY="$(swift build --show-bin-path)"
 mkdir -p "$CONTENTS/MacOS"

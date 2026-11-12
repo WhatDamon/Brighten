@@ -1,6 +1,8 @@
 import CoreFoundation
 import Darwin
 import IOKit
+import Foundation
+import ApplicationServices
 
 final class NativeSymbols {
     typealias AVCreate = @convention(c) (CFAllocator?, io_service_t) -> Unmanaged<CFTypeRef>?
@@ -34,6 +36,11 @@ final class NativeSymbols {
 
     func info(for displayID: UInt32) -> [String: Any] {
         displayInfo?(displayID)?.takeRetainedValue() as? [String: Any] ?? [:]
+    }
+
+    func uuid(for displayID: UInt32) -> String? {
+        guard let value = CGDisplayCreateUUIDFromDisplayID(displayID)?.takeRetainedValue() else { return nil }
+        return CFUUIDCreateString(nil, value) as String
     }
 
     private static func load<T>(_ image: UnsafeMutableRawPointer?, _ name: String, as type: T.Type) -> T? {
