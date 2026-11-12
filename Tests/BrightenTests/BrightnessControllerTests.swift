@@ -384,6 +384,50 @@ struct BrightnessControllerTests {
         #expect(fixture.controller.devices[999]?.confirmed?.current == 20)
     }
 
+    @Test func menuDraggingChangesHardwareAndManualBaselineWithoutShowingOSD() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+        var manualDisplays: [UInt32] = []
+        fixture.controller.onManualAdjustment = { manualDisplays.append($0) }
+        fixture.osd.show(value: 1, for: 999, previousValue: nil, maximum: 1)
+        let previousShows = fixture.osd.shownValues.count
+
+        fixture.controller.setBrightness(0.4, for: 999, feedback: .none)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+
+        #expect(await fixture.hardware.writtenValues() == [40])
+        #expect(manualDisplays == [999])
+        #expect(fixture.osd.shownValues.count == previousShows)
+        #expect(!fixture.osd.isVisible)
+    }
+
+    @Test func menuSunButtonsStepWithoutShowingOSD() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+
+        fixture.controller.step(.down, for: 999, feedback: .none)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+
+        #expect(await fixture.hardware.writtenValues() == [94])
+        #expect(fixture.osd.shownValues.isEmpty)
+    }
+
+    @Test func keyboardStepsStillShowOSDOnTheirCapturedDisplay() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+        let target = try #require(fixture.controller.keyboardTarget(for: 999))
+
+        fixture.controller.step(.down, fine: false, target: target)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+
+        #expect(fixture.osd.displayID == 999)
+        #expect(fixture.osd.shownValues == [0.9375])
+        #expect(fixture.osd.isVisible)
+    }
+
     @Test func aQueuedKeyCannotWriteAfterTheControllerChangesTopology() async throws {
         let fixture = try Fixture()
         defer { fixture.close() }
@@ -457,6 +501,7 @@ struct BrightnessControllerTests {
 private final class Fixture {
     let hardware = FixtureHardware()
     let effects = FixtureEffects()
+    let osd = FixtureOSD()
     let controller: BrightnessController
     private let defaults: UserDefaults
     private let suite = "dev.brighten.controller-tests.\(UUID())"
@@ -465,7 +510,7 @@ private final class Fixture {
         defaults = try #require(UserDefaults(suiteName: suite))
         let store = BrightnessPreferencesStore(defaults: defaults)
         try store.save(preferences, uuid: "fixture-display")
-        controller = BrightnessController(osd: OSDController(), displays: DisplayCatalog(),
+        controller = BrightnessController(osd: osd,
             hardware: hardware, effects: effects, preferencesStore: store, startAutomatically: false)
     }
 
@@ -481,6 +526,22 @@ private final class Fixture {
 }
 
 private enum FixtureError: Error { case timeout, failedWrite }
+
+@MainActor
+private final class FixtureOSD: BrightnessOSDProviding {
+    var displayID: UInt32?
+    var isVisible = false
+    var onLevelChange: (@MainActor (UInt32, Double) -> Void)?
+    var shownValues: [Double] = []
+
+    func show(value: Double, for displayID: UInt32, previousValue: Double?, maximum: Double) {
+        self.displayID = displayID
+        isVisible = true
+        shownValues.append(value)
+    }
+    func update(value: Double) {}
+    func hide() { isVisible = false; displayID = nil }
+}
 
 private actor FixtureHardware: BrightnessHardwareProviding {
     private var current: UInt16 = 100

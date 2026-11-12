@@ -13,14 +13,12 @@ enum BrightenApp {
     }
 }
 
-/// SwiftUI owns both surfaces; AppKit supplies reopen and background lifetime
-/// even when the user removes the menu bar item.
+/// Settings remain a SwiftUI scene; the anchored menu is hosted separately.
 @MainActor
 struct BrightenScenes: Scene {
     let brightness: BrightnessController
     let displays: DisplayCatalog
     let input: BrightnessInputController
-    @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
 
     var body: some Scene {
         Settings {
@@ -30,14 +28,6 @@ struct BrightenScenes: Scene {
                 .environment(input)
         }
         .windowResizability(.contentSize)
-
-        MenuBarExtra("Brighten", systemImage: "sun.max", isInserted: $showMenuBarIcon) {
-            BrightnessMenu()
-                .environment(displays)
-                .environment(brightness)
-                .environment(input)
-        }
-        .menuBarExtraStyle(.window)
     }
 }
 
@@ -45,8 +35,10 @@ struct BrightenScenes: Scene {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: "dev.brighten.app", category: "Application")
     private let brightness: BrightnessController
+    private let displays: DisplayCatalog
     private let input: BrightnessInputController
     private let scenes: NSHostingSceneRepresentation<BrightenScenes>
+    private var menuBar: MenuBarController?
     private var terminationSignal: DispatchSourceSignal?
     private var isTerminating = false
     private var didLaunch = false
@@ -55,9 +47,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     override init() {
         let osd = OSDController()
         let displays = DisplayCatalog()
-        let brightness = BrightnessController(osd: osd, displays: displays)
+        let brightness = BrightnessController(osd: osd)
         let input = BrightnessInputController(brightness: brightness, displays: displays)
         self.brightness = brightness
+        self.displays = displays
         self.input = input
         scenes = NSHostingSceneRepresentation {
             BrightenScenes(brightness: brightness, displays: displays, input: input)
@@ -69,6 +62,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         installMainMenu()
         NSApp.addSceneRepresentation(scenes)
+        let presentation = MenuBarPopoverState()
+        menuBar = MenuBarController(presentation: presentation, synchronize: { [weak brightness] in
+            await brightness?.synchronizeReadings()
+        }) {
+            BrightnessMenu(onOpenSettings: { [weak self] in self?.presentSettings() })
+                .environment(displays)
+                .environment(brightness)
+                .environment(input)
+                .environment(presentation)
+        }
         input.start()
     }
 
@@ -103,6 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func presentSettings() {
+        menuBar?.close()
         scenes.environment.openSettings()
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -133,6 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !isTerminating else { return .terminateLater }
         isTerminating = true
+        menuBar?.stop()
         input.stop()
         Task {
             await brightness.terminateRestoringEffects()
@@ -142,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        menuBar?.stop()
         input.stop()
         brightness.prepareForTermination()
     }

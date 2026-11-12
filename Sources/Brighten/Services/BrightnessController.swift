@@ -11,8 +11,7 @@ final class BrightnessController {
     @ObservationIgnored private let hardware: any BrightnessHardwareProviding
     @ObservationIgnored private let effects: any BrightnessEffectsProviding
     @ObservationIgnored private let preferencesStore: BrightnessPreferencesStore
-    @ObservationIgnored private let osd: OSDController
-    @ObservationIgnored private let displays: DisplayCatalog
+    @ObservationIgnored private let osd: any BrightnessOSDProviding
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored private var pending: [UInt32: Double] = [:]
     @ObservationIgnored private var writers: [UInt32: Task<Void, Never>] = [:]
@@ -28,12 +27,11 @@ final class BrightnessController {
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
     @ObservationIgnored private var isShuttingDown = false
 
-    init(osd: OSDController, displays: DisplayCatalog,
+    init(osd: any BrightnessOSDProviding,
          hardware: any BrightnessHardwareProviding = DisplayHardware(),
          effects: any BrightnessEffectsProviding = DisplayEffectsController(),
          preferencesStore: BrightnessPreferencesStore = .init(), startAutomatically: Bool = true) {
         self.osd = osd
-        self.displays = displays
         self.hardware = hardware
         self.effects = effects
         self.preferencesStore = preferencesStore
@@ -102,7 +100,8 @@ final class BrightnessController {
         onTopologyChanged?()
     }
 
-    func setBrightness(_ requested: Double, for id: UInt32, isAutomatic: Bool = false, force: Bool = false) {
+    func setBrightness(_ requested: Double, for id: UInt32, isAutomatic: Bool = false, force: Bool = false,
+                       feedback: BrightnessFeedback = .osd) {
         guard !isShuttingDown, !isLoading, requested.isFinite, var state = devices[id], state.canControl,
               !state.isChangingMode else { return }
         let previous = state.level
@@ -112,8 +111,11 @@ final class BrightnessController {
         state.error = nil
         devices[id] = state
         if !isAutomatic {
-            if let screen = displays.screen(for: id) {
-                osd.show(value: requested, on: screen, previousValue: previous, maximum: state.maximumLevel)
+            switch feedback {
+            case .osd:
+                osd.show(value: requested, for: id, previousValue: previous, maximum: state.maximumLevel)
+            case .none:
+                osd.hide()
             }
             onManualAdjustment?(id)
         }
@@ -165,7 +167,7 @@ final class BrightnessController {
                         if self.pending[id] == nil, sample == target {
                             let confirmed = self.devices[id]?.confirmedLevel ?? target
                             self.devices[id]?.level = confirmed
-                            if self.osd.displayID == id, self.osd.presentation.isVisible {
+                            if self.osd.displayID == id, self.osd.isVisible {
                                 self.osd.update(value: confirmed)
                             }
                         }
@@ -243,7 +245,8 @@ final class BrightnessController {
         devices[id]?.error = nil
     }
 
-    func step(_ direction: BrightnessDirection, fine: Bool = false, for id: UInt32) {
+    func step(_ direction: BrightnessDirection, fine: Bool = false, for id: UInt32,
+              feedback: BrightnessFeedback = .osd) {
         guard let state = devices[id], let target = BrightnessPipeline.next(
             from: state.level, direction: direction, fine: fine,
             hardwareMaximum: state.confirmed?.maximum ?? 10_000, preferences: state.preferences,
@@ -251,7 +254,7 @@ final class BrightnessController {
             hdrBoostEnabled: state.hdrBoostEnabled, headroom: effects.currentHeadroom(for: id),
             externalHDRActive: state.externalHDRActive
         ) else { return }
-        setBrightness(target, for: id)
+        setBrightness(target, for: id, feedback: feedback)
     }
 
     func setPreferences(_ preferences: BrightnessPreferences, for id: UInt32) {
@@ -517,9 +520,8 @@ final class BrightnessController {
     }
 
     func showOSD(for id: UInt32) {
-        guard !isLoading, let state = devices[id], state.canControl,
-              let screen = displays.screen(for: id) else { return }
-        osd.show(value: state.level, on: screen, maximum: state.maximumLevel)
+        guard !isLoading, let state = devices[id], state.canControl else { return }
+        osd.show(value: state.level, for: id, previousValue: nil, maximum: state.maximumLevel)
     }
 
     func prepareForTermination() {

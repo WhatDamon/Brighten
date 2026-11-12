@@ -4,9 +4,21 @@ import SwiftUI
 struct BrightnessMenu: View {
     @Environment(DisplayCatalog.self) private var displays
     @Environment(BrightnessController.self) private var brightness
-    @Environment(\.openSettings) private var openSettings
+    @Environment(MenuBarPopoverState.self) private var presentation
+    let onOpenSettings: @MainActor () -> Void
+    @State private var contentHeight: CGFloat = 240
 
     var body: some View {
+        ScrollView {
+            controls
+                .frame(width: presentation.width)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(width: presentation.width, height: min(max(1, contentHeight), presentation.maximumHeight))
+    }
+
+    private var controls: some View {
         VStack(alignment: .leading, spacing: 14) {
             if brightness.isLoading {
                 ProgressView("正在读取亮度…").controlSize(.small)
@@ -46,7 +58,7 @@ struct BrightnessMenu: View {
                             Text("此屏幕暂不支持亮度调节。")
                                 .font(.caption).foregroundStyle(.secondary)
                             if state.hardware.uuid != nil {
-                                Button("启用软件亮度…", action: showSettings)
+                                Button("启用软件亮度…", action: onOpenSettings)
                             }
                         } else if !state.hardware.canControl || state.externalHDRActive {
                             Text("软件亮度")
@@ -60,7 +72,7 @@ struct BrightnessMenu: View {
             BrightnessKeyboardPermission()
             AutomaticBrightnessToggle()
             HStack {
-                Button("设置…", action: showSettings)
+                Button("设置…", action: onOpenSettings)
                     .keyboardShortcut(",")
                 Spacer()
                 Button("退出") { NSApp.terminate(nil) }
@@ -69,12 +81,5 @@ struct BrightnessMenu: View {
         }
         .buttonStyle(.borderless)
         .padding(16)
-        .frame(width: 300)
-        .task { await brightness.synchronizeReadings() }
-    }
-
-    private func showSettings() {
-        openSettings()
-        NSApp.activate(ignoringOtherApps: true)
     }
 }
