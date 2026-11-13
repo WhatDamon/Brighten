@@ -5,7 +5,6 @@ import SwiftUI
 /// docs/native-osd-glass.md. The native OSD helper itself is not restyled.
 struct TraditionalGlassOSDView: View {
     let presentation: OSDPresentation
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,8 +12,6 @@ struct TraditionalGlassOSDView: View {
             Image(systemName: "sun.max")
                 .font(.system(size: 100, weight: .regular))
                 .frame(height: 112)
-                .symbolEffect(.bounce, options: .nonRepeating,
-                              value: reduceMotion ? 0 : presentation.upperLimitAttempt)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             HStack(spacing: 1) {
@@ -42,7 +39,6 @@ struct TraditionalGlassOSDView: View {
         .frame(width: presentation.traditionalSide, height: presentation.traditionalSide)
         .environment(\.controlActiveState, .key)
         .environment(\.appearsActive, true)
-        .opacity(presentation.isVisible ? 1 : 0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.text("Display brightness"))
         .accessibilityValue("\(Int((presentation.level * 100).rounded()))%")

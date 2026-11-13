@@ -26,6 +26,7 @@ final class OSDController {
     private(set) var isPinned = false
     @ObservationIgnored private var panel: OSDPanel?
     @ObservationIgnored private var dismissal: Task<Void, Never>?
+    @ObservationIgnored private var traditionalFadeTimer: Timer?
     @ObservationIgnored private var screenObserver: NSObjectProtocol?
     @ObservationIgnored private var presentationID = UUID()
     @ObservationIgnored private var hoverGate: OSDHoverGate?
@@ -41,6 +42,12 @@ final class OSDController {
         }
     }
 
+    isolated deinit {
+        dismissal?.cancel()
+        traditionalFadeTimer?.invalidate()
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+    }
+
     func show(value: Double, on screen: NSScreen, previousValue: Double? = nil, maximum: Double = 1) {
         guard maximum.isFinite, maximum > 0 else { return }
         presentation.maximum = maximum
@@ -52,6 +59,8 @@ final class OSDController {
         presentationID = UUID()
         displayID = screen.displayID
         dismissal?.cancel()
+        traditionalFadeTimer?.invalidate()
+        traditionalFadeTimer = nil
         let frame = appearance == .traditionalGlass
             ? OSDLayout.traditionalGlassFrame(in: screen.visibleFrame)
             : OSDLayout.frame(in: screen.visibleFrame)
@@ -59,8 +68,16 @@ final class OSDController {
         let panel = panel ?? makePanel()
         self.panel = panel
         panel.setFrame(frame.insetBy(dx: -16, dy: -16), display: false)
-        panel.orderFrontRegardless()
-        withAnimation(OSDMotion.presentation) { presentation.isVisible = true }
+        if appearance == .traditionalGlass {
+            // Native classic OSD resets the window alpha before ordering front.
+            // Fade the entire glass window, rather than SwiftUI content opacity.
+            panel.alphaValue = 1
+            presentation.isVisible = true
+            panel.orderFrontRegardless()
+        } else {
+            panel.orderFrontRegardless()
+            withAnimation(OSDMotion.presentation) { presentation.isVisible = true }
+        }
         scheduleDismissal()
     }
 
@@ -104,7 +121,14 @@ final class OSDController {
         guard action != .preserve else { return }
         dismissal?.cancel()
         dismissal = nil
+        traditionalFadeTimer?.invalidate()
+        traditionalFadeTimer = nil
         guard action == .restart else { return }
+
+        if appearance == .traditionalGlass {
+            scheduleTraditionalDismissal()
+            return
+        }
 
         dismissal = Task { [weak self] in
             do {
@@ -124,9 +148,36 @@ final class OSDController {
         }
     }
 
+    private func scheduleTraditionalDismissal() {
+        let timeline = TraditionalOSDTimeline(presentedAt: Date(), modifierFlags: NSEvent.modifierFlags.rawValue)
+        let id = presentationID
+        let timer = Timer(fire: timeline.fadeStartsAt,
+                          interval: TraditionalOSDTimeline.updateInterval, repeats: true) { [weak self] _ in
+            // The timer is installed exclusively on the main run loop below.
+            MainActor.assumeIsolated {
+                guard let self, self.presentationID == id else { return }
+                let date = Date()
+                if date >= timeline.endsAt {
+                    self.traditionalFadeTimer?.invalidate()
+                    self.traditionalFadeTimer = nil
+                    // Match the helper: orderOut at the deadline, leaving any
+                    // final window removal to AppKit instead of a second fade.
+                    self.panel?.orderOut(nil)
+                    self.presentation.isVisible = false
+                } else {
+                    self.panel?.alphaValue = timeline.alpha(at: date)
+                }
+            }
+        }
+        traditionalFadeTimer = timer
+        RunLoop.main.add(timer, forMode: .default)
+    }
+
     func hide() {
         dismissal?.cancel()
         dismissal = nil
+        traditionalFadeTimer?.invalidate()
+        traditionalFadeTimer = nil
         presentationID = UUID()
         hoverGate = nil
         presentation.isVisible = false

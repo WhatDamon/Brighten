@@ -4,6 +4,38 @@ import Testing
 @testable import BrightenCore
 
 struct OSDTests {
+    @Test func traditionalFadeHoldsThenFadesLinearlyForSevenTenthsOfASecond() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let timeline = TraditionalOSDTimeline(presentedAt: start)
+        #expect(timeline.alpha(at: start) == 1)
+        #expect(timeline.alpha(at: start.addingTimeInterval(0.99)) == 1)
+        #expect(abs(timeline.alpha(at: start.addingTimeInterval(1.35)) - 0.5) < 0.000001)
+        #expect(timeline.alpha(at: start.addingTimeInterval(1.7)) == 0)
+        #expect(timeline.alpha(at: start.addingTimeInterval(4)) == 0)
+    }
+
+    @Test func delayedTraditionalFadeCallbacksUseElapsedTimeAndNewPressRestoresFullAlpha() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let old = TraditionalOSDTimeline(presentedAt: start)
+        let repeatedAt = start.addingTimeInterval(1.56)
+        #expect(abs(old.alpha(at: repeatedAt) - 0.2) < 0.000001)
+        let repeated = TraditionalOSDTimeline(presentedAt: repeatedAt)
+        #expect(repeated.alpha(at: repeatedAt) == 1)
+        #expect(repeated.alpha(at: old.endsAt) == 1)
+        #expect(repeated.alpha(at: repeated.endsAt) == 0)
+    }
+
+    @Test func onlyShiftExtendsTheTraditionalHoldAndNeverTheFade() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        let shifted = TraditionalOSDTimeline(presentedAt: start, modifierFlags: 0x20000)
+        #expect(shifted.fadeStartsAt.timeIntervalSince(start) == 10)
+        #expect(abs(shifted.endsAt.timeIntervalSince(shifted.fadeStartsAt) - 0.7) < 0.000001)
+        // Device-specific low bits are ignored; additional independent modifiers are not.
+        #expect(TraditionalOSDTimeline(presentedAt: start, modifierFlags: 0x20002).fadeStartsAt == shifted.fadeStartsAt)
+        #expect(TraditionalOSDTimeline(presentedAt: start, modifierFlags: 0x60000).fadeStartsAt.timeIntervalSince(start) == 1)
+        #expect(TraditionalOSDTimeline(presentedAt: start, modifierFlags: 0x800000).fadeStartsAt.timeIntervalSince(start) == 1)
+    }
+
     @Test func traditionalGlassUsesTheTargetScreensLowerCenterIncludingNegativeOrigins() {
         let frame = OSDLayout.traditionalGlassFrame(in: CGRect(x: -1920, y: 0, width: 1920, height: 1000))
         #expect(frame == CGRect(x: -1060, y: 150, width: 200, height: 200))
