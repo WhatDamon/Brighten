@@ -1,19 +1,5 @@
 import SwiftUI
 
-struct BrightnessInputControls: View {
-    @Environment(BrightnessInputController.self) private var input
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Toggle("F1/F2 调节鼠标所在屏幕", isOn: Binding(
-                get: { input.keys.isEnabled }, set: { input.keys.isEnabled = $0 }
-            ))
-            BrightnessKeyboardPermission()
-            AutomaticBrightnessToggle()
-        }
-    }
-}
-
 struct BrightnessKeyboardPermission: View {
     @Environment(BrightnessInputController.self) private var input
 
