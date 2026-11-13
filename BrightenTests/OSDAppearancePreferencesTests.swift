@@ -14,6 +14,8 @@ struct OSDAppearancePreferencesTests {
         #expect(OSDAppearancePreferences(defaults: defaults).appearance == .traditional)
         first.appearance = .traditionalGlass
         #expect(OSDAppearancePreferences(defaults: defaults).appearance == .traditionalGlass)
+        first.appearance = .legacy
+        #expect(OSDAppearancePreferences(defaults: defaults).appearance == .legacy)
         defaults.set("unavailable-style", forKey: OSDAppearancePreferences.key)
         #expect(OSDAppearancePreferences(defaults: defaults).appearance == .system)
     }

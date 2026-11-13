@@ -5,6 +5,26 @@ import Testing
 
 @MainActor
 struct OSDStyleControllerTests {
+    @Test func legacyUsesItsOwnRendererAndKeepsReadbackUpdates() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .legacy
+        fixture.controller.show(value: 1.5, for: 42, previousValue: 1.4, maximum: 2)
+        #expect(fixture.legacy.values == [1.5])
+        #expect(fixture.legacy.displayID == 42)
+        #expect(fixture.controller.isVisible)
+        #expect(fixture.modern.values.isEmpty)
+        #expect(fixture.glass.values.isEmpty)
+        #expect(fixture.traditional.requests.isEmpty)
+        fixture.controller.update(value: 1.49)
+        #expect(fixture.legacy.values == [1.5, 1.49])
+        fixture.preferences.appearance = .traditionalGlass
+        #expect(!fixture.legacy.isVisible)
+        fixture.controller.show(value: 0.6, for: 17, previousValue: nil, maximum: 1)
+        #expect(fixture.glass.isVisible)
+        #expect(fixture.glass.displayID == 17)
+    }
+
     @Test func traditionalGlassUsesOnlyItsLocalRendererAndKeepsConfirmedUpdates() throws {
         let fixture = try OSDFixture()
         defer { fixture.close() }
@@ -129,6 +149,7 @@ struct OSDStyleControllerTests {
 private final class OSDFixture {
     let modern = ModernOSDFixture()
     let glass = ModernOSDFixture()
+    let legacy = ModernOSDFixture()
     let traditional = TraditionalOSDFixture()
     let clock = OSDClock()
     let preferences: OSDAppearancePreferences
@@ -139,7 +160,7 @@ private final class OSDFixture {
     init() throws {
         defaults = try #require(UserDefaults(suiteName: suite))
         preferences = OSDAppearancePreferences(defaults: defaults)
-        controller = OSDStyleController(preferences: preferences, modern: modern, glass: glass, traditional: traditional,
+        controller = OSDStyleController(preferences: preferences, modern: modern, glass: glass, legacy: legacy, traditional: traditional,
                                         now: { [clock] in clock.value })
     }
     func close() { controller.hide(); defaults.removePersistentDomain(forName: suite) }

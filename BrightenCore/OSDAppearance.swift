@@ -4,6 +4,7 @@ public enum OSDAppearance: String, CaseIterable, Sendable {
     case system
     case traditional
     case traditionalGlass
+    case legacy
 }
 
 /// OSDUIHelper's classic window timeline, recovered from the system binary.

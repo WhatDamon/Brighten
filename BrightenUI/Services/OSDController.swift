@@ -20,6 +20,7 @@ final class OSDPresentation {
 final class OSDController {
     let presentation = OSDPresentation()
     private let appearance: OSDAppearance
+    private var usesTraditionalWindow: Bool { appearance == .traditionalGlass || appearance == .legacy }
     private(set) var displayID: CGDirectDisplayID?
     @ObservationIgnored var onLevelChange: (@MainActor (CGDirectDisplayID, Double) -> Void)?
     @ObservationIgnored private var editingDisplayID: CGDirectDisplayID?
@@ -61,14 +62,14 @@ final class OSDController {
         dismissal?.cancel()
         traditionalFadeTimer?.invalidate()
         traditionalFadeTimer = nil
-        let frame = appearance == .traditionalGlass
+        let frame = usesTraditionalWindow
             ? OSDLayout.traditionalGlassFrame(in: screen.visibleFrame)
             : OSDLayout.frame(in: screen.visibleFrame)
         presentation.traditionalSide = frame.width
         let panel = panel ?? makePanel()
         self.panel = panel
         panel.setFrame(frame.insetBy(dx: -16, dy: -16), display: false)
-        if appearance == .traditionalGlass {
+        if usesTraditionalWindow {
             // Native classic OSD resets the window alpha before ordering front.
             // Fade the entire glass window, rather than SwiftUI content opacity.
             panel.alphaValue = 1
@@ -125,7 +126,7 @@ final class OSDController {
         traditionalFadeTimer = nil
         guard action == .restart else { return }
 
-        if appearance == .traditionalGlass {
+        if usesTraditionalWindow {
             scheduleTraditionalDismissal()
             return
         }
@@ -200,12 +201,16 @@ final class OSDController {
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.acceptsMouseMovedEvents = true
-        panel.ignoresMouseEvents = appearance == .traditionalGlass
+        panel.ignoresMouseEvents = usesTraditionalWindow
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
-        if appearance == .traditionalGlass {
+        if appearance == .legacy {
+            panel.contentView = OSDHostingView(rootView:
+                LegacyOSDView(presentation: presentation).padding(16)
+            )
+        } else if appearance == .traditionalGlass {
             panel.contentView = OSDHostingView(rootView:
                 TraditionalGlassOSDView(presentation: presentation)
                     .padding(16)

@@ -73,6 +73,23 @@
       },
       "comment": "Arguments: localized operation name, then CoreGraphics status code."
     },
+    "A translucent dark indicator inspired by OS X 10.9 and earlier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A translucent dark indicator inspired by OS X 10.9 and earlier."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵感来自 OS X 10.9 及更早版本的深色半透明亮度提示。"
+          }
+        }
+      }
+    },
     "About": {
       "extractionState": "manual",
       "localizations": {
@@ -1076,6 +1093,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前这份 Brighten 暂时无法设置登录自启。"
+          }
+        }
+      }
+    },
+    "Legacy OSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legacy OSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legacy OSD"
           }
         }
       }

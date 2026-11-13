@@ -38,12 +38,15 @@ struct GeneralSettingsView: View {
                     Text(L10n.text("System style")).tag(OSDAppearance.system)
                     Text(L10n.text("Traditional OSD")).tag(OSDAppearance.traditional)
                     Text(L10n.text("Traditional OSD · Liquid Glass")).tag(OSDAppearance.traditionalGlass)
+                    Text(L10n.text("Legacy OSD")).tag(OSDAppearance.legacy)
                 }
             } footer: {
                 if osdPreferences.appearance == .traditional {
                     Text(L10n.text("Uses the classic macOS brightness indicator. Adjust brightness with the keyboard or menu bar."))
                 } else if osdPreferences.appearance == .traditionalGlass {
                     Text(L10n.text("Classic layout with Liquid Glass. Adjust brightness with the keyboard or menu bar."))
+                } else if osdPreferences.appearance == .legacy {
+                    Text(L10n.text("A translucent dark indicator inspired by OS X 10.9 and earlier."))
                 }
             }
         }
