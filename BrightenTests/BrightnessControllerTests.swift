@@ -239,6 +239,56 @@ struct BrightnessControllerTests {
         #expect(await fixture.hardware.lastWrittenRaw() == nil)
     }
 
+    /// Recovery must work even when the HDR mode cannot be read: disableHDR has already
+    /// restored the SDR calibration, so treating the unreadable mode as a failure would
+    /// leave the display permanently uncontrollable (the reason it needs recovery).
+    @Test func recoverySucceedsWhenTheHDRModeStaysUnreadable() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        fixture.effects.mode = true
+        await fixture.controller.refresh()
+        fixture.effects.modeUnreadable = true
+        await fixture.controller.synchronizeHDRModes()
+        #expect(fixture.controller.devices[999]?.needsHDRRecovery == true)
+        #expect(fixture.controller.devices[999]?.canControl == false)
+
+        fixture.controller.setHDRBoost(false, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isChangingMode == false }
+        #expect(fixture.effects.mode == false)
+        #expect(fixture.controller.devices[999]?.needsHDRRecovery == false)
+        #expect(fixture.controller.devices[999]?.canControl == true)
+
+        let before = await fixture.hardware.lastWrittenRaw()
+        fixture.controller.setBrightness(0.4, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
+        #expect(await fixture.hardware.lastWrittenRaw() != before)
+    }
+
+    /// A failed activation must not keep the toggle disabled once the user recovers,
+    /// otherwise "Restore display settings" clears canControl but leaves the control
+    /// greyed out until the app is relaunched.
+    @Test func aSuccessfulRecoveryClearsTheRecordedActivationFailure() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.controller.refresh()
+        fixture.effects.failNextEnable = true
+        fixture.controller.setHDRBoost(true, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isChangingMode == false }
+        #expect(fixture.controller.devices[999]?.needsHDRRecovery == true)
+        #expect(fixture.controller.devices[999]?.hdrFailureReason != nil)
+
+        fixture.controller.setHDRBoost(false, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isChangingMode == false }
+        #expect(fixture.controller.devices[999]?.needsHDRRecovery == false)
+        #expect(fixture.controller.devices[999]?.hdrFailureReason == nil)
+
+        let enablesBefore = fixture.effects.enableCount
+        fixture.controller.setHDRBoost(true, for: 999)
+        try await waitUntil { fixture.controller.devices[999]?.isChangingMode == false }
+        #expect(fixture.effects.enableCount == enablesBefore + 1)
+        #expect(fixture.controller.devices[999]?.hdrBoostEnabled == true)
+    }
+
     @Test func returningToSDRAdoptsAFreshHardwareReading() async throws {
         let fixture = try Fixture()
         defer { fixture.close() }
@@ -645,19 +695,27 @@ private final class FixtureEffects: BrightnessEffectsProviding {
     var enableCount = 0
     var failNextApply = false
     var failNextDisable = false
+    var failNextEnable = false
+    /// Simulates the private framework lookup failing, independently of what the
+    /// disable path actually managed to restore.
+    var modeUnreadable = false
     var mode: Bool? = false
     var shouldBlockRestoration = false
     var restorationGate: CheckedContinuation<Void, Never>?
     func hdrCapability(for displayID: UInt32, isBuiltin: Bool) -> DisplayHDRCapability {
         .init(canBoost: true, requiresModeSwitch: true, reason: nil)
     }
-    func enableHDR(for displayID: UInt32, isBuiltin: Bool) async throws { enableCount += 1; mode = true }
+    func enableHDR(for displayID: UInt32, isBuiltin: Bool) async throws {
+        enableCount += 1
+        if failNextEnable { failNextEnable = false; throw FixtureError.failedWrite }
+        mode = true
+    }
     func disableHDR(for displayID: UInt32) async throws {
         if failNextDisable { failNextDisable = false; throw FixtureError.failedWrite }
         mode = false
     }
     func currentHeadroom(for displayID: UInt32) -> Double { 4 }
-    func hdrMode(for displayID: UInt32) -> Bool? { mode }
+    func hdrMode(for displayID: UInt32) -> Bool? { modeUnreadable ? nil : mode }
     func apply(displayID: UInt32, gammaFactor: Double?, shadeOpacity: Double?, edrFactor: Double?) throws {
         if failNextApply { failNextApply = false; throw FixtureError.failedWrite }
         applied.append((gammaFactor, shadeOpacity, edrFactor))

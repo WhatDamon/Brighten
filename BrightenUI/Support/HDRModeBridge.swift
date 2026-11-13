@@ -66,7 +66,7 @@ final class HDRModeBridge {
         }
         if isBuiltin {
             guard builtinProvider(id),
-                  DisplayEffectsPolicy.hdrReady(preference: true, potential: potential) else {
+                  DisplayEffectsPolicy.hdrReady(potential: potential) else {
                 return .init(canBoost: false, requiresModeSwitch: false, reason: L10n.text("This built-in display has no EDR headroom."))
             }
             return .init(canBoost: true, requiresModeSwitch: false, reason: nil)
@@ -129,7 +129,7 @@ final class HDRModeBridge {
                 // HDR link readiness does not depend on another EDR rendering
                 // context already having activated current headroom.
                 if active, let potential = potentialProvider(id),
-                   DisplayEffectsPolicy.hdrReady(preference: true, potential: potential) { return }
+                   DisplayEffectsPolicy.hdrReady(potential: potential) { return }
                 try await Task.sleep(for: .milliseconds(50))
             }
             throw DisplayEffectsError.unavailable(L10n.text("HDR mode did not provide brightness headroom within two seconds."))

@@ -163,7 +163,18 @@ final class DisplayEffectsController {
         if !shadeActive { removeShade(for: displayID) }
         if edrFactor == nil { edr.remove(for: displayID) }
         if !gammaActive { try restoreGamma(for: displayID) }
-        if gammaActive, let gammaFactor { try applyGamma(gammaFactor, for: displayID) }
+        if gammaActive, let gammaFactor {
+            do { try applyGamma(gammaFactor, for: displayID) }
+            catch let gammaError {
+                // A display can refuse or clamp the gamma table (external panels,
+                // some HDR states). Fall back to the shade overlay so the user's
+                // dimming request still lands instead of the write failing outright.
+                guard shadeOpacity == nil, gammaFactor < 1 else { throw gammaError }
+                let opacity = 1 - gammaFactor
+                guard opacity <= 0.95 else { throw gammaError }
+                try applyShade(opacity, for: displayID)
+            }
+        }
         if shadeActive, let shadeOpacity { try applyShade(shadeOpacity, for: displayID) }
         if let edrFactor { try edr.setFactor(edrFactor, for: displayID) }
     }

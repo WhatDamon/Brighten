@@ -24,10 +24,9 @@ struct DisplayEffectsPolicyTests {
     }
 
     @Test func externalHDRReadinessUsesLivePreferenceAndPotential() {
-        #expect(DisplayEffectsPolicy.hdrReady(preference: true, potential: 2))
-        #expect(!DisplayEffectsPolicy.hdrReady(preference: false, potential: 2))
-        #expect(!DisplayEffectsPolicy.hdrReady(preference: true, potential: 1.05))
-        #expect(!DisplayEffectsPolicy.hdrReady(preference: true, potential: .nan))
-        #expect(!DisplayEffectsPolicy.hdrReady(preference: true, potential: .infinity))
+        #expect(DisplayEffectsPolicy.hdrReady(potential: 2))
+        #expect(!DisplayEffectsPolicy.hdrReady(potential: 1.05))
+        #expect(!DisplayEffectsPolicy.hdrReady(potential: .nan))
+        #expect(!DisplayEffectsPolicy.hdrReady(potential: .infinity))
     }
 }

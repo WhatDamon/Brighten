@@ -58,7 +58,7 @@ final class EDRBrightnessOverlay {
         guard let uuid = DisplayEffectsIdentity.uuid(for: id),
               CGDisplayIsBuiltin(id) != 0,
               let screen = DisplayEffectsIdentity.screen(for: id),
-              DisplayEffectsPolicy.hdrReady(preference: true, potential: Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)) else {
+              DisplayEffectsPolicy.hdrReady(potential: Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)) else {
             remove(for: id)
             throw DisplayEffectsError.unavailable(L10n.text("The EDR overlay requires a supported built-in display."))
         }

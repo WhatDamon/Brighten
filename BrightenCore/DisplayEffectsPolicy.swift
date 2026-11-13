@@ -1,8 +1,8 @@
 /// Pure readiness and bootstrap policy. Current headroom may remain SDR until
 /// a rendering context asks for EDR; potential headroom describes support.
 public enum DisplayEffectsPolicy {
-    public static func hdrReady(preference: Bool, potential: Double) -> Bool {
-        preference && potential.isFinite && potential > 1.05
+    public static func hdrReady(potential: Double) -> Bool {
+        potential.isFinite && potential > 1.05
     }
 
     /// A short warmup can request a small EDR value before the live current

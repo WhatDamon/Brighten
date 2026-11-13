@@ -86,13 +86,19 @@ final class BrightnessController {
             let level = hdrMode == true ? 1 : device.reading.map {
                 BrightnessPipeline.logicalLevel(hardware: $0.normalized, preferences: preferences)
             } ?? 1
+            let unresolvedMode = !device.isBuiltin && hdrMode == nil
+            // Keep a recorded activation failure across refreshes: it gates the
+            // "Extra brightness" toggle, and losing it here would re-offer a
+            // capability that just failed. Only an explicit setHDRBoost clears it.
+            let previousFailure = self.devices[device.id]?.hdrFailureReason
             return (device.id, DisplayBrightnessState(
                 hardware: device, confirmed: device.reading, level: level, confirmedLevel: level,
                 preferences: preferences,
                 hdrCapability: capability,
                 externalHDRActive: !device.isBuiltin && hdrMode == true,
-                needsHDRRecovery: !restorationErrors.isEmpty || (!device.isBuiltin && hdrMode == nil),
-                error: restorationErrors.first ?? (!device.isBuiltin && hdrMode == nil
+                needsHDRRecovery: !restorationErrors.isEmpty || unresolvedMode,
+                hdrFailureReason: unresolvedMode ? previousFailure : nil,
+                error: restorationErrors.first ?? (unresolvedMode
                     ? L10n.text("The display HDR mode could not be confirmed. Brightness writes are paused.") : device.canControl ? device.error : nil)
             ))
         })
@@ -343,14 +349,18 @@ final class BrightnessController {
                 else { try await self.effects.disableHDR(for: id) }
                 try Task.checkCancellation()
                 guard self.generation == topology else { return }
-                guard let hdrMode = self.effects.hdrMode(for: id) else {
-                    throw BrightnessControlError.unknownHDRMode
-                }
+                // Disabling is the recovery action, so an unreadable mode must not
+                // block it: disableHDR has already restored the SDR calibration and
+                // rethrowing here would leave the display permanently uncontrollable.
+                // Only activation needs positive confirmation that HDR is live.
+                let hdrMode = self.effects.hdrMode(for: id)
+                if enabled, hdrMode == nil { throw BrightnessControlError.unknownHDRMode }
                 self.devices[id]?.hdrBoostEnabled = enabled
                 let capability = self.effects.hdrCapability(for: id, isBuiltin: state.hardware.isBuiltin)
                 self.devices[id]?.hdrCapability = capability
-                self.devices[id]?.externalHDRActive = !state.hardware.isBuiltin && hdrMode
+                self.devices[id]?.externalHDRActive = !state.hardware.isBuiltin && (hdrMode ?? false)
                 self.devices[id]?.needsHDRRecovery = false
+                self.devices[id]?.hdrFailureReason = nil
                 self.devices[id]?.hasSoftwareOutput = false
                 self.devices[id]?.isChangingMode = false
                 let target = min(enabled ? 2 : 1, self.devices[id]?.level ?? 1)
@@ -517,11 +527,6 @@ final class BrightnessController {
             state.confirmedLevel = logical
         }
         devices[id] = state
-    }
-
-    func showOSD(for id: UInt32) {
-        guard !isLoading, let state = devices[id], state.canControl else { return }
-        osd.show(value: state.level, for: id, previousValue: nil, maximum: state.maximumLevel)
     }
 
     func prepareForTermination() {

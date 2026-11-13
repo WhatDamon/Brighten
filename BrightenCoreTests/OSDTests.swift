@@ -81,15 +81,11 @@ struct OSDTests {
         #expect(frame == CGRect(x: 1208, y: 1777, width: 308, height: 66))
     }
 
-    @Test func anAnchorNearTheScreenEdgeCannotPushTheOSDOffScreen() {
-        let visibleFrame = CGRect(x: -1920, y: 0, width: 1920, height: 1055)
-        #expect(OSDLayout.frame(in: visibleFrame, anchorX: -1910).minX == -1896)
-        #expect(OSDLayout.frame(in: visibleFrame, anchorX: -10).maxX == -24)
-    }
-
-    @Test func anAnchorCentersTheOSDBelowAMenuBarItem() {
-        let visibleFrame = CGRect(x: 0, y: 0, width: 1512, height: 950)
-        #expect(OSDLayout.frame(in: visibleFrame, anchorX: 1000).midX == 1000)
+    @Test func aNarrowScreenStillProducesAUsableWidth() {
+        let visibleFrame = CGRect(x: 0, y: 0, width: 200, height: 900)
+        let frame = OSDLayout.frame(in: visibleFrame)
+        #expect(frame.width == 152)
+        #expect(frame.maxX <= visibleFrame.maxX - 24)
     }
 
     @Test func theLowBrightnessSymbolIncludesExactlyFiveSegments() throws {
@@ -121,22 +117,22 @@ struct OSDTests {
 
     @Test func hoverDuringFadeOutPreservesThePendingWindowCleanup() {
         #expect(OSDDismissalPolicy.action(
-            isVisible: false, isPinned: false, isHovered: true, isEditing: false
+            isVisible: false, isHovered: true, isEditing: false
         ) == .preserve)
     }
 
     @Test func draggingAndHoveringKeepAVisibleOSDAlive() {
         #expect(OSDDismissalPolicy.action(
-            isVisible: true, isPinned: false, isHovered: true, isEditing: false
+            isVisible: true, isHovered: true, isEditing: false
         ) == .cancel)
         #expect(OSDDismissalPolicy.action(
-            isVisible: true, isPinned: false, isHovered: false, isEditing: true
+            isVisible: true, isHovered: false, isEditing: true
         ) == .cancel)
     }
 
-    @Test func leavingTheOSDRearmsDismissalUnlessPinned() {
+    @Test func leavingTheOSDRearmsDismissal() {
         #expect(OSDDismissalPolicy.action(
-            isVisible: true, isPinned: false, isHovered: false, isEditing: false
+            isVisible: true, isHovered: false, isEditing: false
         ) == .restart)
     }
 }

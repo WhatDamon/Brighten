@@ -24,7 +24,6 @@ final class OSDController {
     private(set) var displayID: CGDirectDisplayID?
     @ObservationIgnored var onLevelChange: (@MainActor (CGDirectDisplayID, Double) -> Void)?
     @ObservationIgnored private var editingDisplayID: CGDirectDisplayID?
-    private(set) var isPinned = false
     @ObservationIgnored private var panel: OSDPanel?
     @ObservationIgnored private var dismissal: Task<Void, Never>?
     @ObservationIgnored private var traditionalFadeTimer: Timer?
@@ -103,11 +102,6 @@ final class OSDController {
         scheduleDismissal()
     }
 
-    func setPinned(_ pinned: Bool) {
-        isPinned = pinned
-        scheduleDismissal()
-    }
-
     @discardableResult
     private func apply(value: Double, previousValue: Double? = nil) -> Bool {
         guard let previous = BrightnessLevel((previousValue ?? presentation.level) / presentation.maximum),
@@ -120,7 +114,6 @@ final class OSDController {
     private func scheduleDismissal() {
         let action = OSDDismissalPolicy.action(
             isVisible: presentation.isVisible,
-            isPinned: isPinned,
             isHovered: presentation.isHovered,
             isEditing: presentation.isEditing
         )

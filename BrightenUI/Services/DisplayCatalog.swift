@@ -23,15 +23,6 @@ final class DisplayCatalog {
         }
     }
 
-    func screen(for id: CGDirectDisplayID) -> NSScreen? {
-        if id != 0 {
-            return NSScreen.screens.first(where: { $0.displayID == id })
-        }
-        let pointer = NSEvent.mouseLocation
-        return NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) })
-            ?? NSScreen.main
-    }
-
     var displayUnderPointer: CGDirectDisplayID? {
         let pointer = NSEvent.mouseLocation
         return NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) })?.displayID

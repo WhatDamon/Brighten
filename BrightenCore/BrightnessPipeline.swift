@@ -1,5 +1,11 @@
 import Foundation
 
+/// The direction of a brightness key press or step request.
+public enum BrightnessDirection: Sendable {
+    case up
+    case down
+}
+
 public struct BrightnessOutput: Equatable, Sendable {
     public let hardwareLevel: Double?
     public let gammaFactor: Double?
