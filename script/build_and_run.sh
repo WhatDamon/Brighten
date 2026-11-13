@@ -7,6 +7,7 @@ BUNDLE_ID="dev.brighten.app"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_BUNDLE="$PROJECT_ROOT/dist/$APP_NAME.app"
 CONTENTS="$APP_BUNDLE/Contents"
+ICON_INFO="$PROJECT_ROOT/.build/app-icon-info.plist"
 
 case "$MODE" in
     run|--debug|--logs|--telemetry|--verify) ;;
@@ -49,6 +50,19 @@ cat > "$CONTENTS/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+
+# Compile the editable Icon Composer source, preserving layered appearances and
+# generating the .icns fallback. Use actool's metadata rather than guessing keys.
+xcrun actool "$PROJECT_ROOT/Resources/Brighten.icon" \
+    --compile "$CONTENTS/Resources" \
+    --platform macosx \
+    --minimum-deployment-target 26.0 \
+    --target-device mac \
+    --app-icon Brighten \
+    --output-partial-info-plist "$ICON_INFO" \
+    --output-format human-readable-text \
+    --warnings --notices
+/usr/libexec/PlistBuddy -c "Merge '$ICON_INFO'" "$CONTENTS/Info.plist"
 
 codesign --force --sign - "$APP_BUNDLE"
 
