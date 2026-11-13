@@ -33,7 +33,11 @@ final class OSDController {
     @ObservationIgnored private var hoverGate: OSDHoverGate?
 
     init(appearance: OSDAppearance = .system) {
-        self.appearance = appearance
+        if #available(macOS 26.0, *) {
+            self.appearance = appearance
+        } else {
+            self.appearance = appearance.requiresLiquidGlass ? .legacy : appearance
+        }
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
@@ -64,7 +68,7 @@ final class OSDController {
         traditionalFadeTimer = nil
         let frame = usesTraditionalWindow
             ? OSDLayout.traditionalGlassFrame(in: screen.visibleFrame)
-            : OSDLayout.frame(in: screen.visibleFrame)
+            : OSDLayout.frame(in: screen.visibleFrame, size: appearance == .tahoe ? OSDLayout.tahoeSize : OSDLayout.size)
         presentation.traditionalSide = frame.width
         let panel = panel ?? makePanel()
         self.panel = panel
@@ -88,7 +92,8 @@ final class OSDController {
 
     func setHovered(_ hovered: Bool) {
         guard presentation.isVisible else { return }
-        presentation.isHovered = hoverGate?.update(isInside: hovered, pointer: NSEvent.mouseLocation) ?? false
+        presentation.isHovered = appearance == .tahoe
+            ? hovered : (hoverGate?.update(isInside: hovered, pointer: NSEvent.mouseLocation) ?? false)
         scheduleDismissal()
     }
 
@@ -210,12 +215,24 @@ final class OSDController {
             panel.contentView = OSDHostingView(rootView:
                 LegacyOSDView(presentation: presentation).padding(16)
             )
-        } else if appearance == .traditionalGlass {
+        } else if #available(macOS 26.0, *), appearance == .traditionalGlass {
             panel.contentView = OSDHostingView(rootView:
                 TraditionalGlassOSDView(presentation: presentation)
                     .padding(16)
             )
-        } else {
+        } else if #available(macOS 26.0, *), appearance == .tahoe {
+            panel.contentView = OSDHostingView(rootView:
+                TahoeOSDView(
+                    presentation: presentation,
+                    onValueChange: { [weak self] value in
+                        guard let self, let displayID = self.editingDisplayID ?? self.displayID else { return }
+                        self.onLevelChange?(displayID, value)
+                    },
+                    onHoverChange: { [weak self] in self?.setHovered($0) },
+                    onEditingChange: { [weak self] in self?.setEditing($0) }
+                ).padding(16)
+            )
+        } else if #available(macOS 26.0, *) {
             panel.contentView = OSDHostingView(
                 rootView: BrightnessOSDView(
                     presentation: presentation,
@@ -226,6 +243,10 @@ final class OSDController {
                     onHoverChange: { [weak self] in self?.setHovered($0) },
                     onEditingChange: { [weak self] in self?.setEditing($0) }
                 ).padding(16)
+            )
+        } else {
+            panel.contentView = OSDHostingView(rootView:
+                LegacyOSDView(presentation: presentation).padding(16)
             )
         }
         return panel

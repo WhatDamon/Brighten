@@ -1,12 +1,13 @@
 import AppKit
 
-/// One native glass surface fills a transparent window. There is no popover
-/// frame or chevron container behind the SwiftUI controls.
+/// One native material fills the window, with Liquid Glass on macOS 26 and
+/// a visual effect background on earlier systems.
 @MainActor
 final class MenuBarPanel: NSPanel {
     var onDismiss: (@MainActor () -> Void)?
 
-    init(contentController: NSViewController) {
+    init(contentController: NSViewController,
+         usesLiquidGlass: Bool = OSDAppearancePreferences.systemSupportsLiquidGlass) {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 300, height: 240),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = "Brighten"
@@ -19,14 +20,28 @@ final class MenuBarPanel: NSPanel {
         level = .popUpMenu
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient, .ignoresCycle]
 
-        let glass = NSGlassEffectView(frame: contentView?.bounds ?? .zero)
-        glass.style = .regular
-        glass.cornerRadius = 18
-        glass.autoresizingMask = [.width, .height]
-        glass.contentView = contentController.view
-        contentController.view.frame = glass.bounds
+        let surface: NSView
+        if #available(macOS 26.0, *), usesLiquidGlass {
+            let glass = NSGlassEffectView(frame: contentView?.bounds ?? .zero)
+            glass.style = .regular
+            glass.cornerRadius = 18
+            glass.contentView = contentController.view
+            surface = glass
+        } else {
+            let material = NSVisualEffectView(frame: contentView?.bounds ?? .zero)
+            material.material = .popover
+            material.blendingMode = .behindWindow
+            material.state = .active
+            material.wantsLayer = true
+            material.layer?.cornerRadius = 18
+            material.layer?.masksToBounds = true
+            material.addSubview(contentController.view)
+            surface = material
+        }
+        surface.autoresizingMask = [.width, .height]
+        contentController.view.frame = surface.bounds
         contentController.view.autoresizingMask = [.width, .height]
-        contentView = glass
+        contentView = surface
     }
 
     override var canBecomeKey: Bool { true }

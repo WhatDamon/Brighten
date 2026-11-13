@@ -6,6 +6,7 @@ import Foundation
 final class OSDStyleController: BrightnessOSDProviding {
     private let preferences: OSDAppearancePreferences
     private let modern: any BrightnessOSDProviding
+    private let tahoe: any BrightnessOSDProviding
     private let glass: any BrightnessOSDProviding
     private let legacy: any BrightnessOSDProviding
     private let traditional: any TraditionalOSDDisplaying
@@ -14,9 +15,10 @@ final class OSDStyleController: BrightnessOSDProviding {
     private var lastNativeDisplayID: UInt32?
     private var local: any BrightnessOSDProviding {
         switch preferences.appearance {
+        case .tahoe: tahoe
         case .traditionalGlass: glass
         case .legacy: legacy
-        default: modern
+        default: preferences.supportsLiquidGlass ? modern : legacy
         }
     }
 
@@ -30,16 +32,23 @@ final class OSDStyleController: BrightnessOSDProviding {
     }
     var onLevelChange: (@MainActor (UInt32, Double) -> Void)? {
         get { modern.onLevelChange }
-        set { modern.onLevelChange = newValue; glass.onLevelChange = newValue; legacy.onLevelChange = newValue }
+        set {
+            modern.onLevelChange = newValue
+            tahoe.onLevelChange = newValue
+            glass.onLevelChange = newValue
+            legacy.onLevelChange = newValue
+        }
     }
 
     init(preferences: OSDAppearancePreferences, modern: any BrightnessOSDProviding = OSDController(),
+         tahoe: any BrightnessOSDProviding = OSDController(appearance: .tahoe),
          glass: any BrightnessOSDProviding = OSDController(appearance: .traditionalGlass),
          legacy: any BrightnessOSDProviding = OSDController(appearance: .legacy),
          traditional: any TraditionalOSDDisplaying = TraditionalOSD(),
          now: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
         self.preferences = preferences
         self.modern = modern
+        self.tahoe = tahoe
         self.glass = glass
         self.legacy = legacy
         self.traditional = traditional
@@ -56,6 +65,7 @@ final class OSDStyleController: BrightnessOSDProviding {
             local.show(value: value, for: displayID, previousValue: previousValue, maximum: maximum)
         } else {
             modern.hide()
+            tahoe.hide()
             glass.hide()
             legacy.hide()
             if let previous = lastNativeDisplayID, previous != displayID { traditional.hide(displayID: previous) }
@@ -78,6 +88,7 @@ final class OSDStyleController: BrightnessOSDProviding {
     func hide() {
         clearTraditional()
         modern.hide()
+        tahoe.hide()
         glass.hide()
         legacy.hide()
     }
@@ -99,8 +110,8 @@ final class OSDStyleController: BrightnessOSDProviding {
         guard let presentation = nativePresentation, presentation.id == presentationID,
               now() < presentation.until else { return }
         clearTraditional()
-        modern.show(value: presentation.value, for: presentation.displayID,
-                    previousValue: nil, maximum: presentation.maximum)
+        local.show(value: presentation.value, for: presentation.displayID,
+                   previousValue: nil, maximum: presentation.maximum)
     }
 
     private struct NativePresentation {

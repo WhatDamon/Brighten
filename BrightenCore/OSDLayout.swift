@@ -2,6 +2,7 @@ import CoreGraphics
 
 public enum OSDLayout {
     public static let size = CGSize(width: 308, height: 66)
+    public static let tahoeSize = CGSize(width: 296, height: 64)
     public static let traditionalSize = CGSize(width: 200, height: 200)
 
     public static func traditionalGlassFrame(in visibleFrame: CGRect) -> CGRect {
@@ -13,7 +14,8 @@ public enum OSDLayout {
                       width: side, height: side)
     }
 
-    public static func frame(in visibleFrame: CGRect, anchorX: CGFloat? = nil) -> CGRect {
+    public static func frame(in visibleFrame: CGRect, anchorX: CGFloat? = nil,
+                             size: CGSize = OSDLayout.size) -> CGRect {
         let width = min(size.width, max(1, visibleFrame.width - 48))
         let height = min(size.height, max(1, visibleFrame.height - 28))
         let minX = visibleFrame.minX + 24

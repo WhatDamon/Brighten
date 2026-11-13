@@ -121,6 +121,8 @@
 		39A4F6A5597AD8F9D41A958F /* OSDStyleControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */; };
 		1A4130BFD737AAE9C68906F0 /* TraditionalGlassOSDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B11188D76A9642E80EF5D88 /* TraditionalGlassOSDView.swift */; };
 		E771B584FD3C43A887EC4C11 /* LegacyOSDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E771B584FD3C43A887EC4C12 /* LegacyOSDView.swift */; };
+		76A8A219D5D14994A0B74611 /* TahoeOSDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76A8A219D5D14994A0B74612 /* TahoeOSDView.swift */; };
+		8FD3C5E12D9C4AA9AB142211 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD3C5E12D9C4AA9AB142212 /* SettingsWindowController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -356,6 +358,8 @@
 		0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDStyleControllerTests.swift; sourceTree = "<group>"; };
 		8B11188D76A9642E80EF5D88 /* TraditionalGlassOSDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraditionalGlassOSDView.swift; sourceTree = "<group>"; };
 		E771B584FD3C43A887EC4C12 /* LegacyOSDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyOSDView.swift; sourceTree = "<group>"; };
+		76A8A219D5D14994A0B74612 /* TahoeOSDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TahoeOSDView.swift; sourceTree = "<group>"; };
+		8FD3C5E12D9C4AA9AB142212 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -536,6 +540,7 @@
 			children = (
 				8B11188D76A9642E80EF5D88 /* TraditionalGlassOSDView.swift */,
 				E771B584FD3C43A887EC4C12 /* LegacyOSDView.swift */,
+				76A8A219D5D14994A0B74612 /* TahoeOSDView.swift */,
 				29F9AFEFDBB5C818ABCFB503 /* Settings */,
 				9EC0687E26810B2AB09E8F75 /* BrightnessInputControls.swift */,
 				5F1761F2E1A79E464128B09A /* BrightnessMenu.swift */,
@@ -581,6 +586,7 @@
 				64EEAED9164C745D75E0B8B9 /* HDRModeBridge.swift */,
 				56D245F53D7D0FE3C3FD3049 /* MenuBarController.swift */,
 				D1F95F4ABFF2881DEB0BCABD /* MenuBarPanel.swift */,
+				8FD3C5E12D9C4AA9AB142212 /* SettingsWindowController.swift */,
 				678AD2C474E8D2B93AB2109E /* OSDMotion.swift */,
 				3FAD60F8E8BD1819C475418F /* SystemOSDGlass.swift */,
 			);
@@ -966,6 +972,7 @@
 			files = (
 				1A4130BFD737AAE9C68906F0 /* TraditionalGlassOSDView.swift in Sources */,
 				E771B584FD3C43A887EC4C11 /* LegacyOSDView.swift in Sources */,
+				76A8A219D5D14994A0B74611 /* TahoeOSDView.swift in Sources */,
 				58AB56AF1BE42CD6F1096CBD /* TraditionalOSD.swift in Sources */,
 				D6F570714AFE650446CBDA98 /* OSDStyleController.swift in Sources */,
 				34A54DAEAE3561CDF54EF986 /* OSDAppearancePreferences.swift in Sources */,
@@ -997,6 +1004,7 @@
 				D63755454F21FEE5E343EC89 /* HDRModeBridge.swift in Sources */,
 				4AD01C29BD46F5AA9AB0A6FF /* MenuBarController.swift in Sources */,
 				FF8D9ACC3C2095F1786AD20A /* MenuBarPanel.swift in Sources */,
+				8FD3C5E12D9C4AA9AB142211 /* SettingsWindowController.swift in Sources */,
 				D0663B13595B310833104564 /* NativeBrightnessSource.swift in Sources */,
 				4F689B5095A60BC6AE5AB367 /* OSDController.swift in Sources */,
 				A6551273D2CB433A8C1742A3 /* OSDMotion.swift in Sources */,

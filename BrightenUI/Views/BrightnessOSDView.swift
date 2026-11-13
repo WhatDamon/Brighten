@@ -9,6 +9,7 @@ private enum OSDStyle {
     static let segmentGap: CGFloat = 0.6
 }
 
+@available(macOS 26.0, *)
 struct BrightnessOSDView: View {
     let presentation: OSDPresentation
     let onValueChange: @MainActor @Sendable (Double) -> Void

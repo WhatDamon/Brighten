@@ -13,7 +13,7 @@ public enum BrightenApplication {
     }
 }
 
-/// Settings remain a SwiftUI scene; the anchored menu is hosted separately.
+/// The same settings content is shared by the scene and older AppKit windows.
 @MainActor
 struct BrightenScenes: Scene {
     let brightness: BrightnessController
@@ -24,14 +24,18 @@ struct BrightenScenes: Scene {
 
     var body: some Scene {
         Settings {
-            BrightnessSettingsView()
-                .environment(displays)
-                .environment(brightness)
-                .environment(input)
-                .environment(loginItem)
-                .environment(osdPreferences)
+            settingsView
         }
         .windowResizability(.contentSize)
+    }
+
+    var settingsView: some View {
+        BrightnessSettingsView()
+            .environment(displays)
+            .environment(brightness)
+            .environment(input)
+            .environment(loginItem)
+            .environment(osdPreferences)
     }
 }
 
@@ -43,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let input: BrightnessInputController
     private let loginItem: LoginItemService
     private let osdPreferences: OSDAppearancePreferences
-    private let scenes: NSHostingSceneRepresentation<BrightenScenes>
+    private let settings: any SettingsPresenting
     private var menuBar: MenuBarController?
     private var terminationSignal: DispatchSourceSignal?
     private var isTerminating = false
@@ -62,9 +66,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.input = input
         self.loginItem = loginItem
         self.osdPreferences = osdPreferences
-        scenes = NSHostingSceneRepresentation {
-            BrightenScenes(brightness: brightness, displays: displays, input: input,
-                           loginItem: loginItem, osdPreferences: osdPreferences)
+        let scene = BrightenScenes(brightness: brightness, displays: displays, input: input,
+                                   loginItem: loginItem, osdPreferences: osdPreferences)
+        if #available(macOS 26.0, *) {
+            settings = SceneSettingsPresenter(scene: scene)
+        } else {
+            settings = SettingsWindowController { scene.settingsView }
         }
         super.init()
     }
@@ -72,7 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         installMainMenu()
-        NSApp.addSceneRepresentation(scenes)
+        settings.install()
         let presentation = MenuBarPopoverState()
         menuBar = MenuBarController(presentation: presentation, synchronize: { [weak brightness] in
             await brightness?.synchronizeReadings()
@@ -122,7 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func presentSettings() {
         menuBar?.close()
-        scenes.environment.openSettings()
+        settings.show()
         NSApp.activate(ignoringOtherApps: true)
     }
 

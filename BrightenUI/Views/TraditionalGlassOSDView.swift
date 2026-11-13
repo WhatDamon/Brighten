@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Classic proportions with the Control Center glass recipe documented in
 /// docs/native-osd-glass.md. The native OSD helper itself is not restyled.
+@available(macOS 26.0, *)
 struct TraditionalGlassOSDView: View {
     let presentation: OSDPresentation
 

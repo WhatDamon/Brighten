@@ -3,6 +3,7 @@ import Foundation
 import OSLog
 import SwiftUI
 
+@available(macOS 26.0, *)
 enum SystemOSDGlass {
     static let material: Glass = resolve()
 

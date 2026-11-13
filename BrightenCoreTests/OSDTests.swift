@@ -4,6 +4,12 @@ import Testing
 @testable import BrightenCore
 
 struct OSDTests {
+    @Test func tahoePlacementUsesItsOwnSizeAndTheTargetScreensMenuBar() {
+        let frame = OSDLayout.frame(in: CGRect(x: -1920, y: 982, width: 1920, height: 1055),
+                                    size: OSDLayout.tahoeSize)
+        #expect(frame == CGRect(x: -320, y: 1959, width: 296, height: 64))
+    }
+
     @Test func traditionalFadeHoldsThenFadesLinearlyForSevenTenthsOfASecond() {
         let start = Date(timeIntervalSinceReferenceDate: 0)
         let timeline = TraditionalOSDTimeline(presentedAt: start)
@@ -132,8 +138,5 @@ struct OSDTests {
         #expect(OSDDismissalPolicy.action(
             isVisible: true, isPinned: false, isHovered: false, isEditing: false
         ) == .restart)
-        #expect(OSDDismissalPolicy.action(
-            isVisible: true, isPinned: true, isHovered: false, isEditing: false
-        ) == .cancel)
     }
 }

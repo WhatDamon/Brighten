@@ -25,9 +25,11 @@ struct LocalizationTests {
         }
     }
 
-    @Test func anUnsupportedLanguageFallsBackToAmericanEnglish() {
-        let value = L10n.bundle.localizedString(forKey: "Automatic brightness", value: nil, table: nil,
-            localizations: [Locale.Language(identifier: "fr-FR")])
+    @Test func anUnsupportedLanguageFallsBackToAmericanEnglish() throws {
+        let preferred = Bundle.preferredLocalizations(from: L10n.bundle.localizations, forPreferences: ["fr-FR"])
+        let language = try #require(preferred.first)
+        #expect(language == "en-US")
+        let value = try localizedBundle(language).localizedString(forKey: "Automatic brightness", value: nil, table: nil)
         #expect(value == "Automatic brightness")
     }
 

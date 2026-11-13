@@ -311,6 +311,23 @@
         }
       }
     },
+    "Brighten Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighten Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighten 设置"
+          }
+        }
+      }
+    },
     "Brighten app icon": {
       "extractionState": "manual",
       "localizations": {
@@ -448,6 +465,23 @@
         }
       }
     },
+    "Classic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classic"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典"
+          }
+        }
+      }
+    },
     "Classic layout with Liquid Glass. Adjust brightness with the keyboard or menu bar.": {
       "extractionState": "manual",
       "localizations": {
@@ -461,6 +495,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "经典布局搭配液态玻璃。请通过键盘或菜单栏调节亮度。"
+          }
+        }
+      }
+    },
+    "Classic · Liquid Glass": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classic · Liquid Glass"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典 · 液态玻璃"
           }
         }
       }
@@ -649,6 +700,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "通过软件压暗画面，不改变显示器背光。"
+          }
+        }
+      }
+    },
+    "Display": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器"
           }
         }
       }
@@ -1012,6 +1080,23 @@
         }
       }
     },
+    "Hover over the indicator to adjust brightness with the slider.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hover over the indicator to adjust brightness with the slider."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将鼠标移到亮度提示上，即可拖动滑块调节亮度。"
+          }
+        }
+      }
+    },
     "Increase brightness": {
       "extractionState": "manual",
       "localizations": {
@@ -1097,23 +1182,6 @@
         }
       }
     },
-    "Legacy OSD": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Legacy OSD"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Legacy OSD"
-          }
-        }
-      }
-    },
     "License files are unavailable.": {
       "extractionState": "manual",
       "localizations": {
@@ -1127,6 +1195,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "许可文件暂不可用。"
+          }
+        }
+      }
+    },
+    "Liquid Glass styles require macOS 26 or later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liquid Glass styles require macOS 26 or later."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "液态玻璃样式需要 macOS 26 或更高版本。"
           }
         }
       }
@@ -1229,6 +1314,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "未找到显示器。"
+          }
+        }
+      }
+    },
+    "OS X 10.9 Style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OS X 10.9 Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OS X 10.9 风格"
           }
         }
       }
@@ -1552,23 +1654,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "登录 Mac 后在后台安静启动 Brighten。"
-          }
-        }
-      }
-    },
-    "System style": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "System style"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系统风格"
           }
         }
       }
@@ -2100,40 +2185,6 @@
         }
       }
     },
-    "Traditional OSD": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Traditional OSD"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "传统 OSD"
-          }
-        }
-      }
-    },
-    "Traditional OSD · Liquid Glass": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Traditional OSD · Liquid Glass"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "传统 OSD · 液态玻璃"
-          }
-        }
-      }
-    },
     "Unable to update launch at login: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2353,6 +2404,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS + EDR 增亮"
+          }
+        }
+      }
+    },
+    "macOS 26 Style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 26 Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 26 风格"
+          }
+        }
+      }
+    },
+    "macOS 27 Style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 27 Style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 27 风格"
           }
         }
       }
