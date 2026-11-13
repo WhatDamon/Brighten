@@ -1,3 +1,4 @@
+import AppKit
 import BrightenCore
 import Foundation
 
@@ -11,7 +12,9 @@ final class OSDStyleController: BrightnessOSDProviding {
     private let legacy: any BrightnessOSDProviding
     private let traditional: any TraditionalOSDDisplaying
     private let now: @MainActor () -> TimeInterval
+    private let modifierFlags: @MainActor () -> UInt
     private var nativePresentation: NativePresentation?
+    private var nativeDismissal: Task<Void, Never>?
     private var lastNativeDisplayID: UInt32?
     private var local: any BrightnessOSDProviding {
         switch preferences.appearance {
@@ -45,7 +48,8 @@ final class OSDStyleController: BrightnessOSDProviding {
          glass: any BrightnessOSDProviding = OSDController(appearance: .traditionalGlass),
          legacy: any BrightnessOSDProviding = OSDController(appearance: .legacy),
          traditional: any TraditionalOSDDisplaying = TraditionalOSD(),
-         now: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
+         now: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+         modifierFlags: @escaping @MainActor () -> UInt = { NSEvent.modifierFlags.rawValue }) {
         self.preferences = preferences
         self.modern = modern
         self.tahoe = tahoe
@@ -53,6 +57,7 @@ final class OSDStyleController: BrightnessOSDProviding {
         self.legacy = legacy
         self.traditional = traditional
         self.now = now
+        self.modifierFlags = modifierFlags
         preferences.onChange = { [weak self] in self?.hide() }
     }
 
@@ -69,10 +74,23 @@ final class OSDStyleController: BrightnessOSDProviding {
             glass.hide()
             legacy.hide()
             if let previous = lastNativeDisplayID, previous != displayID { traditional.hide(displayID: previous) }
+            let hold = TraditionalOSDTimeline.holdDuration(modifierFlags: modifierFlags())
             let presentation = NativePresentation(id: UUID(), displayID: displayID,
-                value: min(maximum, max(0, value)), maximum: maximum, until: now() + 1)
+                value: min(maximum, max(0, value)), maximum: maximum, until: now() + hold)
             nativePresentation = presentation
             lastNativeDisplayID = displayID
+            nativeDismissal?.cancel()
+            nativeDismissal = Task { [weak self] in
+                do {
+                    let remaining = max(0, presentation.until - (self?.now() ?? presentation.until))
+                    try await Task.sleep(for: .seconds(remaining))
+                    guard !Task.isCancelled, let self,
+                          self.nativePresentation?.id == presentation.id else { return }
+                    self.clearTraditional()
+                } catch {
+                    // Only a new presentation, explicit hide, or fallback cancels this deadline.
+                }
+            }
             send(presentation)
         }
     }
@@ -94,15 +112,21 @@ final class OSDStyleController: BrightnessOSDProviding {
     }
 
     private func clearTraditional() {
+        nativeDismissal?.cancel()
+        nativeDismissal = nil
         nativePresentation = nil
         if let lastNativeDisplayID { traditional.hide(displayID: lastNativeDisplayID) }
         lastNativeDisplayID = nil
     }
 
     private func send(_ presentation: NativePresentation) {
-        let remaining = min(1000, max(1, ((presentation.until - now()) * 1000).rounded()))
+        // The helper truncates milliseconds to whole seconds. Keep its hold
+        // nonzero; nativeDismissal starts the fade at the original deadline.
+        let multiplier = TraditionalOSDTimeline.holdDuration(modifierFlags: modifierFlags())
+        let seconds = max(1, ((presentation.until - now()) / multiplier).rounded(.up))
         guard let request = TraditionalOSDRequest(displayID: presentation.displayID,
-            value: presentation.value, maximum: presentation.maximum, millisecondsUntilFade: UInt32(remaining)) else { return }
+            value: presentation.value, maximum: presentation.maximum,
+            millisecondsUntilFade: UInt32(seconds) * 1000) else { return }
         traditional.show(request) { [weak self] in self?.fallback(presentationID: presentation.id) }
     }
 

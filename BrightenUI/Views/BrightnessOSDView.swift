@@ -15,6 +15,8 @@ struct BrightnessOSDView: View {
     let onValueChange: @MainActor @Sendable (Double) -> Void
     let onHoverChange: @MainActor @Sendable (Bool) -> Void
     let onEditingChange: @MainActor @Sendable (Bool) -> Void
+    let onAccessibilityFocusChange: @MainActor @Sendable (Bool) -> Void
+    let onAccessibilityAdjustment: @MainActor @Sendable (AccessibilityAdjustmentDirection) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isInteractive: Bool { presentation.isHovered || presentation.isEditing }
@@ -57,6 +59,9 @@ struct BrightnessOSDView: View {
         .frame(width: OSDLayout.size.width, height: OSDLayout.size.height)
         .foregroundStyle(.white)
         .glassEffect(SystemOSDGlass.material, in: Capsule())
+        .scaleEffect(presentation.horizontalScale)
+        .frame(width: OSDLayout.size.width * presentation.horizontalScale,
+               height: OSDLayout.size.height * presentation.horizontalScale)
         .environment(\.controlActiveState, .key)
         .environment(\.appearsActive, true)
         .contentShape(Capsule())
@@ -69,9 +74,26 @@ struct BrightnessOSDView: View {
         .opacity(presentation.isVisible ? 1 : 0)
         .scaleEffect(presentation.isVisible || reduceMotion ? 1 : 0.9, anchor: .top)
         .animation(reduceMotion ? nil : OSDMotion.hover, value: isInteractive)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(L10n.text("Display brightness"))
-        .accessibilityValue("\(Int((presentation.level * 100).rounded()))%")
+        .modifier(OSDAccessibility(presentation: presentation,
+            onFocusChange: onAccessibilityFocusChange, onAdjustment: onAccessibilityAdjustment))
+    }
+}
+
+/// A stable adjustable element remains available while the visual slider is hidden.
+struct OSDAccessibility: ViewModifier {
+    let presentation: OSDPresentation
+    let onFocusChange: @MainActor @Sendable (Bool) -> Void
+    let onAdjustment: @MainActor @Sendable (AccessibilityAdjustmentDirection) -> Void
+    @AccessibilityFocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(L10n.text("Display brightness"))
+            .accessibilityValue(presentation.accessibilityValue)
+            .accessibilityAdjustableAction(onAdjustment)
+            .accessibilityFocused($isFocused)
+            .onChange(of: isFocused) { _, focused in onFocusChange(focused) }
     }
 }
 

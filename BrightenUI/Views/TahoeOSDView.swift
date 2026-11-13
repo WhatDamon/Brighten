@@ -8,6 +8,8 @@ struct TahoeOSDView: View {
     let onValueChange: @MainActor @Sendable (Double) -> Void
     let onHoverChange: @MainActor @Sendable (Bool) -> Void
     let onEditingChange: @MainActor @Sendable (Bool) -> Void
+    let onAccessibilityFocusChange: @MainActor @Sendable (Bool) -> Void
+    let onAccessibilityAdjustment: @MainActor @Sendable (AccessibilityAdjustmentDirection) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isInteractive: Bool { presentation.isHovered || presentation.isEditing }
@@ -55,17 +57,24 @@ struct TahoeOSDView: View {
         .frame(width: OSDLayout.tahoeSize.width, height: OSDLayout.tahoeSize.height)
         .foregroundStyle(.white.opacity(0.95))
         .glassEffect(SystemOSDGlass.material, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .scaleEffect(presentation.horizontalScale)
+        .frame(width: OSDLayout.tahoeSize.width * presentation.horizontalScale,
+               height: OSDLayout.tahoeSize.height * presentation.horizontalScale)
         .environment(\.controlActiveState, .key)
         .environment(\.appearsActive, true)
         .opacity(presentation.isVisible ? 1 : 0)
         .scaleEffect(presentation.isVisible || reduceMotion ? 1 : 0.9, anchor: .top)
-        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 24 * presentation.horizontalScale, style: .continuous))
         // Track the final transformed surface so enter/exit stays stable during presentation.
-        .onHover(perform: onHoverChange)
+        .onContinuousHover { phase in
+            switch phase {
+            case .active: onHoverChange(true)
+            case .ended: onHoverChange(false)
+            }
+        }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.14), value: isInteractive)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(L10n.text("Display brightness"))
-        .accessibilityValue("\(Int((normalizedLevel * 100).rounded()))%")
+        .modifier(OSDAccessibility(presentation: presentation,
+            onFocusChange: onAccessibilityFocusChange, onAdjustment: onAccessibilityAdjustment))
     }
 
     private var indicator: some View {

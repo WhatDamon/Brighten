@@ -88,6 +88,17 @@ struct OSDTests {
         #expect(frame.maxX <= visibleFrame.maxX - 24)
     }
 
+    @Test func compactHorizontalPresentationsKeepTheirContentProportions() {
+        let visibleFrame = CGRect(x: -200, y: 50, width: 200, height: 100)
+        for size in [OSDLayout.size, OSDLayout.tahoeSize] {
+            let frame = OSDLayout.frame(in: visibleFrame, size: size)
+            #expect(visibleFrame.contains(frame))
+            #expect(abs(frame.width / frame.height - size.width / size.height) < 0.000001)
+        }
+        let shortFrame = OSDLayout.frame(in: CGRect(x: 0, y: 0, width: 900, height: 60))
+        #expect(abs(shortFrame.width / shortFrame.height - 308.0 / 66) < 0.000001)
+    }
+
     @Test func theLowBrightnessSymbolIncludesExactlyFiveSegments() throws {
         #expect(try #require(BrightnessLevel(0)).symbolName == "sun.min.fill")
         #expect(try #require(BrightnessLevel(5.0 / 16)).symbolName == "sun.min.fill")

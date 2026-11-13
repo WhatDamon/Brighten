@@ -11,8 +11,14 @@ final class OSDPresentation {
     var isVisible = false
     var isHovered = false
     var isEditing = false
+    var isAccessibilityFocused = false
     var upperLimitAttempt = 0
     var traditionalSide = OSDLayout.traditionalSize.width
+    var horizontalScale: CGFloat = 1
+
+    var accessibilityValue: String {
+        level.formatted(.percent.precision(.fractionLength(0)))
+    }
 }
 
 @MainActor
@@ -69,6 +75,8 @@ final class OSDController {
             ? OSDLayout.traditionalGlassFrame(in: screen.visibleFrame)
             : OSDLayout.frame(in: screen.visibleFrame, size: appearance == .tahoe ? OSDLayout.tahoeSize : OSDLayout.size)
         presentation.traditionalSide = frame.width
+        let baseSize = appearance == .tahoe ? OSDLayout.tahoeSize : OSDLayout.size
+        presentation.horizontalScale = frame.width / baseSize.width
         let panel = panel ?? makePanel()
         self.panel = panel
         panel.setFrame(frame.insetBy(dx: -16, dy: -16), display: false)
@@ -91,8 +99,7 @@ final class OSDController {
 
     func setHovered(_ hovered: Bool) {
         guard presentation.isVisible else { return }
-        presentation.isHovered = appearance == .tahoe
-            ? hovered : (hoverGate?.update(isInside: hovered, pointer: NSEvent.mouseLocation) ?? false)
+        presentation.isHovered = hoverGate?.update(isInside: hovered, pointer: NSEvent.mouseLocation) ?? false
         scheduleDismissal()
     }
 
@@ -100,6 +107,23 @@ final class OSDController {
         presentation.isEditing = editing
         editingDisplayID = editing ? displayID : nil
         scheduleDismissal()
+    }
+
+    func setAccessibilityFocused(_ focused: Bool) {
+        guard presentation.isVisible else { return }
+        presentation.isAccessibilityFocused = focused
+        scheduleDismissal()
+    }
+
+    func adjustAccessibility(_ direction: AccessibilityAdjustmentDirection) {
+        guard presentation.isVisible, let displayID else { return }
+        let value: Double
+        switch direction {
+        case .increment: value = presentation.level + 1.0 / 16
+        case .decrement: value = max(0, presentation.level - 1.0 / 16)
+        @unknown default: return
+        }
+        onLevelChange?(displayID, value)
     }
 
     @discardableResult
@@ -115,7 +139,7 @@ final class OSDController {
         let action = OSDDismissalPolicy.action(
             isVisible: presentation.isVisible,
             isHovered: presentation.isHovered,
-            isEditing: presentation.isEditing
+            isEditing: presentation.isEditing || presentation.isAccessibilityFocused
         )
         guard action != .preserve else { return }
         dismissal?.cancel()
@@ -182,6 +206,7 @@ final class OSDController {
         presentation.isVisible = false
         presentation.isHovered = false
         presentation.isEditing = false
+        presentation.isAccessibilityFocused = false
         displayID = nil
         editingDisplayID = nil
         panel?.orderOut(nil)
@@ -222,7 +247,9 @@ final class OSDController {
                         self.onLevelChange?(displayID, value)
                     },
                     onHoverChange: { [weak self] in self?.setHovered($0) },
-                    onEditingChange: { [weak self] in self?.setEditing($0) }
+                    onEditingChange: { [weak self] in self?.setEditing($0) },
+                    onAccessibilityFocusChange: { [weak self] in self?.setAccessibilityFocused($0) },
+                    onAccessibilityAdjustment: { [weak self] in self?.adjustAccessibility($0) }
                 ).padding(16)
             )
         } else if #available(macOS 26.0, *) {
@@ -234,7 +261,9 @@ final class OSDController {
                         self.onLevelChange?(displayID, value)
                     },
                     onHoverChange: { [weak self] in self?.setHovered($0) },
-                    onEditingChange: { [weak self] in self?.setEditing($0) }
+                    onEditingChange: { [weak self] in self?.setEditing($0) },
+                    onAccessibilityFocusChange: { [weak self] in self?.setAccessibilityFocused($0) },
+                    onAccessibilityAdjustment: { [weak self] in self?.adjustAccessibility($0) }
                 ).padding(16)
             )
         } else {

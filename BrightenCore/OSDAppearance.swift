@@ -23,8 +23,12 @@ public struct TraditionalOSDTimeline: Sendable {
     public let fadeStartsAt: Date
     public let endsAt: Date
 
+    public static func holdDuration(modifierFlags: UInt = 0) -> TimeInterval {
+        modifierFlags & 0xffff0000 == 0x20000 ? 10 : 1
+    }
+
     public init(presentedAt: Date, modifierFlags: UInt = 0) {
-        let hold: TimeInterval = modifierFlags & 0xffff0000 == 0x20000 ? 10 : 1
+        let hold = Self.holdDuration(modifierFlags: modifierFlags)
         fadeStartsAt = presentedAt.addingTimeInterval(hold)
         endsAt = fadeStartsAt.addingTimeInterval(Self.fadeDuration)
     }

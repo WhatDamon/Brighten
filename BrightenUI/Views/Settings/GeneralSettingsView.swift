@@ -37,7 +37,7 @@ struct GeneralSettingsView: View {
                 if !osdPreferences.supportsLiquidGlass {
                     Text(L10n.text("Liquid Glass styles require macOS 26 or later."))
                 }
-                if osdPreferences.appearance == .tahoe {
+                if osdPreferences.appearance == .system || osdPreferences.appearance == .tahoe {
                     Text(L10n.text("Hover over the indicator to adjust brightness with the slider."))
                 } else if osdPreferences.appearance == .traditional {
                     Text(L10n.text("Uses the classic macOS brightness indicator. Adjust brightness with the keyboard or menu bar."))

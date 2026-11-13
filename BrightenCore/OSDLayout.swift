@@ -15,8 +15,10 @@ public enum OSDLayout {
     }
 
     public static func frame(in visibleFrame: CGRect, size: CGSize = OSDLayout.size) -> CGRect {
-        let width = min(size.width, max(1, visibleFrame.width - 48))
-        let height = min(size.height, max(1, visibleFrame.height - 28))
+        let scale = min(1, max(1, visibleFrame.width - 48) / size.width,
+                        max(1, visibleFrame.height - 28) / size.height)
+        let width = size.width * scale
+        let height = size.height * scale
         return CGRect(
             x: visibleFrame.maxX - width - 24,
             y: visibleFrame.maxY - height - 14,

@@ -132,11 +132,78 @@ struct OSDStyleControllerTests {
         fixture.controller.show(value: 0.5, for: 42, previousValue: nil, maximum: 1)
         fixture.clock.value += 0.4
         fixture.controller.update(value: 0.49)
-        #expect(fixture.traditional.requests.last?.millisecondsUntilFade == 600)
+        #expect(fixture.traditional.requests.last?.millisecondsUntilFade == 1000)
         fixture.traditional.failures.last?()
         #expect(fixture.modern.values == [0.49])
         #expect(fixture.modern.displayID == 42)
         #expect(fixture.controller.isVisible)
+    }
+
+    @Test func classicReadbackKeepsTheOriginalFadeDeadline() async throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: 0.5, for: 42, previousValue: nil, maximum: 1)
+        fixture.clock.value += 0.4
+        fixture.controller.update(value: 0.49)
+        #expect(fixture.traditional.requests.last?.filledChiclets == 4900)
+        // The helper truncates subsecond holds to zero. A local deadline must
+        // end this full-second request at the original presentation deadline.
+        #expect(fixture.traditional.requests.last?.millisecondsUntilFade == 1000)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while !fixture.traditional.hidden.contains(42), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(fixture.traditional.hidden == [42])
+        #expect(!fixture.controller.isVisible)
+    }
+
+    @Test func releasingShiftBeforeReadbackCannotShortenTheClassicHold() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.clock.modifierFlags = 0x20000
+        fixture.controller.show(value: 0.5, for: 42, previousValue: nil, maximum: 1)
+        #expect(fixture.traditional.requests.last?.millisecondsUntilFade == 1000)
+        fixture.clock.modifierFlags = 0
+        fixture.clock.value += 0.4
+        fixture.controller.update(value: 0.49)
+        #expect(fixture.traditional.requests.last?.millisecondsUntilFade == 10_000)
+        fixture.clock.value += 1
+        #expect(fixture.controller.isVisible)
+    }
+
+    @Test func queuedClassicDismissalUsesTheRemainingTimeAtTaskStart() async throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: 0.5, for: 42, previousValue: nil, maximum: 1)
+        // Advance before yielding to the main-actor dismissal task, as when
+        // main-thread work delays its first execution after show().
+        fixture.clock.value += 0.9
+        fixture.controller.update(value: 0.49)
+        let deadline = ContinuousClock.now.advanced(by: .milliseconds(500))
+        while fixture.traditional.hidden.isEmpty, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(fixture.traditional.hidden == [42])
+    }
+
+    @Test func aNewClassicPresentationCancelsThePreviousFadeDeadline() async throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: 0.5, for: 42, previousValue: nil, maximum: 1)
+        try await Task.sleep(for: .milliseconds(600))
+        fixture.clock.value += 0.6
+        fixture.controller.show(value: 0.6, for: 42, previousValue: 0.5, maximum: 1)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(fixture.traditional.hidden.isEmpty)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while !fixture.traditional.hidden.contains(42), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(fixture.traditional.hidden == [42])
     }
 
     @Test func aLateFailureCannotResurrectHiddenOSDOrTargetADifferentDisplay() throws {
@@ -205,12 +272,16 @@ private final class OSDFixture {
         defaults = try #require(UserDefaults(suiteName: suite))
         preferences = OSDAppearancePreferences(defaults: defaults, supportsLiquidGlass: supportsLiquidGlass)
         controller = OSDStyleController(preferences: preferences, modern: modern, tahoe: tahoe, glass: glass, legacy: legacy, traditional: traditional,
-                                        now: { [clock] in clock.value })
+                                        now: { [clock] in clock.value },
+                                        modifierFlags: { [clock] in clock.modifierFlags })
     }
     func close() { controller.hide(); defaults.removePersistentDomain(forName: suite) }
 }
 
-@MainActor private final class OSDClock { var value = 10.0 }
+@MainActor private final class OSDClock {
+    var value = 10.0
+    var modifierFlags: UInt = 0
+}
 
 @MainActor
 private final class ModernOSDFixture: BrightnessOSDProviding {

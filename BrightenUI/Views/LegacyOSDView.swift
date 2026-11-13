@@ -34,7 +34,7 @@ struct LegacyOSDView: View {
         .frame(width: presentation.traditionalSide, height: presentation.traditionalSide)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.text("Display brightness"))
-        .accessibilityValue("\(Int((presentation.level / presentation.maximum * 100).rounded()))%")
+        .accessibilityValue(presentation.accessibilityValue)
     }
 
     private var sun: some View {

@@ -42,6 +42,6 @@ struct TraditionalGlassOSDView: View {
         .environment(\.appearsActive, true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.text("Display brightness"))
-        .accessibilityValue("\(Int((presentation.level * 100).rounded()))%")
+        .accessibilityValue(presentation.accessibilityValue)
     }
 }
