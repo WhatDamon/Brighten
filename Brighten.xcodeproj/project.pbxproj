@@ -239,7 +239,7 @@
 		32D7EEE971A07F5DD4E757F7 /* DisplayTransferTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayTransferTable.swift; sourceTree = "<group>"; };
 		32FAD7313C231854AA23DBF5 /* DisplayCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayCatalog.swift; sourceTree = "<group>"; };
 		3354B5F1EA5BB4A2EC65617D /* DisplayEffectsHDRCalibration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayEffectsHDRCalibration.swift; sourceTree = "<group>"; };
-		369F160B109A16946F208A21 /* Brighten-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Brighten-Info.plist"; sourceTree = "<group>"; };
+		369F160B109A16946F208A21 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		37997527F8881864C1AAAE7A /* ddc-ci.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "ddc-ci.md"; sourceTree = "<group>"; };
 		3C80C9A06A5FC3E73E705BDE /* BrightnessPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessPreferencesStore.swift; sourceTree = "<group>"; };
 		3D9EAC558FC7932A5BE09608 /* BrightnessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessController.swift; sourceTree = "<group>"; };
@@ -382,12 +382,16 @@
 		02AEB7C6CF5DA8821CB711A2 = {
 			isa = PBXGroup;
 			children = (
-				05186F6A1AF3CD89AAD3A744 /* Application */,
+				05186F6A1AF3CD89AAD3A744 /* Brighten */,
+				6E930E36486C48F134CB95F0 /* BrightenUI */,
+				563EEEEBCFA3EE943500A223 /* BrightenCore */,
+				E6D75F77D4A0537353E2479E /* BrightenHardware */,
+				BC2DA08BCB5C14A4E334354B /* BrightenTests */,
+				845053E23007891E3677F7D2 /* BrightenCoreTests */,
+				C551535FCA7F5633A4202A5C /* BrightenHardwareTests */,
 				D1E0B7A8031355A8F89BA9F6 /* Configuration */,
+				3F28952134C9CDA70C589381 /* Tools */,
 				A203BB673BD3EFB8BF1882EA /* docs */,
-				AA0066955B67DE5A453D33DB /* Resources */,
-				3F28952134C9CDA70C589381 /* Sources */,
-				ED48BD9C2DFFBDA7F27DC458 /* Tests */,
 				BF9946EF93462FF8ABD1A520 /* .gitignore */,
 				B6F6EF837C681FE538CB31AF /* LICENSE */,
 				EA2C68D09745D47888F161E9 /* LICENSE-THIRD-PARTY */,
@@ -395,23 +399,22 @@
 			);
 			sourceTree = "<group>";
 		};
-		05186F6A1AF3CD89AAD3A744 /* Application */ = {
+		05186F6A1AF3CD89AAD3A744 /* Brighten */ = {
 			isa = PBXGroup;
 			children = (
-				42361C4D9DBC23205B112893 /* BrightenMain.swift */,
+				B8179C84CA99046FA0066001 /* App */,
+				AA0066955B67DE5A453D33DB /* Resources */,
+				369F160B109A16946F208A21 /* Info.plist */,
 			);
-			path = Application;
+			path = Brighten;
 			sourceTree = "<group>";
 		};
-		3F28952134C9CDA70C589381 /* Sources */ = {
+		3F28952134C9CDA70C589381 /* Tools */ = {
 			isa = PBXGroup;
 			children = (
-				6E930E36486C48F134CB95F0 /* Brighten */,
-				563EEEEBCFA3EE943500A223 /* BrightenCore */,
 				AE7CFDB5406AA673DF009A19 /* BrightenDDCProbe */,
-				E6D75F77D4A0537353E2479E /* BrightenHardware */,
 			);
-			path = Sources;
+			path = Tools;
 			sourceTree = "<group>";
 		};
 		407A330A292AD4070FFB6295 /* Services */ = {
@@ -465,7 +468,7 @@
 			path = BrightenCore;
 			sourceTree = "<group>";
 		};
-		6E930E36486C48F134CB95F0 /* Brighten */ = {
+		6E930E36486C48F134CB95F0 /* BrightenUI */ = {
 			isa = PBXGroup;
 			children = (
 				43D83F60CD951CE7DBC3B5AD /* App */,
@@ -473,7 +476,7 @@
 				887B58ED765304B9345D8967 /* Support */,
 				773EBE56C86AABEB4638AEE0 /* Views */,
 			);
-			path = Brighten;
+			path = BrightenUI;
 			sourceTree = "<group>";
 		};
 		773EBE56C86AABEB4638AEE0 /* Views */ = {
@@ -552,6 +555,14 @@
 			path = BrightenDDCProbe;
 			sourceTree = "<group>";
 		};
+		B8179C84CA99046FA0066001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				42361C4D9DBC23205B112893 /* BrightenMain.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
 		BC2DA08BCB5C14A4E334354B /* BrightenTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -577,7 +588,6 @@
 			isa = PBXGroup;
 			children = (
 				123252F91CCDDEDD0E44B290 /* Application.xcconfig */,
-				369F160B109A16946F208A21 /* Brighten-Info.plist */,
 				665732C66897C1FB139B5E4F /* Shared.xcconfig */,
 			);
 			path = Configuration;
@@ -594,16 +604,6 @@
 				E0C089D07CCEB9C57944F8F0 /* NativeSymbols.swift */,
 			);
 			path = BrightenHardware;
-			sourceTree = "<group>";
-		};
-		ED48BD9C2DFFBDA7F27DC458 /* Tests */ = {
-			isa = PBXGroup;
-			children = (
-				845053E23007891E3677F7D2 /* BrightenCoreTests */,
-				C551535FCA7F5633A4202A5C /* BrightenHardwareTests */,
-				BC2DA08BCB5C14A4E334354B /* BrightenTests */,
-			);
-			path = Tests;
 			sourceTree = "<group>";
 		};
 		F5B17733BA610F40B362F2C1 /* Products */ = {
