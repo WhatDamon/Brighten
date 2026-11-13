@@ -3,6 +3,7 @@ import Foundation
 public enum OSDAppearance: String, CaseIterable, Sendable {
     case system
     case traditional
+    case traditionalGlass
 }
 
 public struct TraditionalOSDRequest: Equatable, Sendable {

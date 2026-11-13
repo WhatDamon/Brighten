@@ -12,12 +12,14 @@ final class OSDPresentation {
     var isHovered = false
     var isEditing = false
     var upperLimitAttempt = 0
+    var traditionalSide = OSDLayout.traditionalSize.width
 }
 
 @MainActor
 @Observable
 final class OSDController {
     let presentation = OSDPresentation()
+    private let appearance: OSDAppearance
     private(set) var displayID: CGDirectDisplayID?
     @ObservationIgnored var onLevelChange: (@MainActor (CGDirectDisplayID, Double) -> Void)?
     @ObservationIgnored private var editingDisplayID: CGDirectDisplayID?
@@ -28,7 +30,8 @@ final class OSDController {
     @ObservationIgnored private var presentationID = UUID()
     @ObservationIgnored private var hoverGate: OSDHoverGate?
 
-    init() {
+    init(appearance: OSDAppearance = .system) {
+        self.appearance = appearance
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
@@ -49,9 +52,12 @@ final class OSDController {
         presentationID = UUID()
         displayID = screen.displayID
         dismissal?.cancel()
+        let frame = appearance == .traditionalGlass
+            ? OSDLayout.traditionalGlassFrame(in: screen.visibleFrame)
+            : OSDLayout.frame(in: screen.visibleFrame)
+        presentation.traditionalSide = frame.width
         let panel = panel ?? makePanel()
         self.panel = panel
-        let frame = OSDLayout.frame(in: screen.visibleFrame)
         panel.setFrame(frame.insetBy(dx: -16, dy: -16), display: false)
         panel.orderFrontRegardless()
         withAnimation(OSDMotion.presentation) { presentation.isVisible = true }
@@ -143,21 +149,29 @@ final class OSDController {
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.acceptsMouseMovedEvents = true
+        panel.ignoresMouseEvents = appearance == .traditionalGlass
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
-        panel.contentView = OSDHostingView(
-            rootView: BrightnessOSDView(
-                presentation: presentation,
-                onValueChange: { [weak self] value in
-                    guard let self, let displayID = self.editingDisplayID ?? self.displayID else { return }
-                    self.onLevelChange?(displayID, value)
-                },
-                onHoverChange: { [weak self] in self?.setHovered($0) },
-                onEditingChange: { [weak self] in self?.setEditing($0) }
-            ).padding(16)
-        )
+        if appearance == .traditionalGlass {
+            panel.contentView = OSDHostingView(rootView:
+                TraditionalGlassOSDView(presentation: presentation)
+                    .padding(16)
+            )
+        } else {
+            panel.contentView = OSDHostingView(
+                rootView: BrightnessOSDView(
+                    presentation: presentation,
+                    onValueChange: { [weak self] value in
+                        guard let self, let displayID = self.editingDisplayID ?? self.displayID else { return }
+                        self.onLevelChange?(displayID, value)
+                    },
+                    onHoverChange: { [weak self] in self?.setHovered($0) },
+                    onEditingChange: { [weak self] in self?.setEditing($0) }
+                ).padding(16)
+            )
+        }
         return panel
     }
 }

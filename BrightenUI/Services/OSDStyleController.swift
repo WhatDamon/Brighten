@@ -6,29 +6,35 @@ import Foundation
 final class OSDStyleController: BrightnessOSDProviding {
     private let preferences: OSDAppearancePreferences
     private let modern: any BrightnessOSDProviding
+    private let glass: any BrightnessOSDProviding
     private let traditional: any TraditionalOSDDisplaying
     private let now: @MainActor () -> TimeInterval
     private var nativePresentation: NativePresentation?
     private var lastNativeDisplayID: UInt32?
+    private var local: any BrightnessOSDProviding {
+        preferences.appearance == .traditionalGlass ? glass : modern
+    }
 
     var displayID: UInt32? {
         if let nativePresentation, now() < nativePresentation.until { return nativePresentation.displayID }
-        return modern.displayID
+        return local.displayID
     }
     var isVisible: Bool {
         if let nativePresentation, now() < nativePresentation.until { return true }
-        return modern.isVisible
+        return local.isVisible
     }
     var onLevelChange: (@MainActor (UInt32, Double) -> Void)? {
         get { modern.onLevelChange }
-        set { modern.onLevelChange = newValue }
+        set { modern.onLevelChange = newValue; glass.onLevelChange = newValue }
     }
 
     init(preferences: OSDAppearancePreferences, modern: any BrightnessOSDProviding = OSDController(),
+         glass: any BrightnessOSDProviding = OSDController(appearance: .traditionalGlass),
          traditional: any TraditionalOSDDisplaying = TraditionalOSD(),
          now: @escaping @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
         self.preferences = preferences
         self.modern = modern
+        self.glass = glass
         self.traditional = traditional
         self.now = now
         preferences.onChange = { [weak self] in self?.hide() }
@@ -38,11 +44,12 @@ final class OSDStyleController: BrightnessOSDProviding {
 
     func show(value: Double, for displayID: UInt32, previousValue: Double?, maximum: Double) {
         guard TraditionalOSDRequest(displayID: displayID, value: value, maximum: maximum) != nil else { return }
-        if preferences.appearance == .system {
+        if preferences.appearance != .traditional {
             clearTraditional()
-            modern.show(value: value, for: displayID, previousValue: previousValue, maximum: maximum)
+            local.show(value: value, for: displayID, previousValue: previousValue, maximum: maximum)
         } else {
             modern.hide()
+            glass.hide()
             if let previous = lastNativeDisplayID, previous != displayID { traditional.hide(displayID: previous) }
             let presentation = NativePresentation(id: UUID(), displayID: displayID,
                 value: min(maximum, max(0, value)), maximum: maximum, until: now() + 1)
@@ -53,7 +60,7 @@ final class OSDStyleController: BrightnessOSDProviding {
     }
 
     func update(value: Double) {
-        guard var presentation = nativePresentation else { modern.update(value: value); return }
+        guard var presentation = nativePresentation else { local.update(value: value); return }
         guard value.isFinite, now() < presentation.until else { return }
         presentation.value = min(presentation.maximum, max(0, value))
         nativePresentation = presentation
@@ -63,6 +70,7 @@ final class OSDStyleController: BrightnessOSDProviding {
     func hide() {
         clearTraditional()
         modern.hide()
+        glass.hide()
     }
 
     private func clearTraditional() {

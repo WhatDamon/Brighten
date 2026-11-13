@@ -4,6 +4,21 @@ import Testing
 @testable import BrightenCore
 
 struct OSDTests {
+    @Test func traditionalGlassUsesTheTargetScreensLowerCenterIncludingNegativeOrigins() {
+        let frame = OSDLayout.traditionalGlassFrame(in: CGRect(x: -1920, y: 0, width: 1920, height: 1000))
+        #expect(frame == CGRect(x: -1060, y: 150, width: 200, height: 200))
+        let stacked = OSDLayout.traditionalGlassFrame(in: CGRect(x: 100, y: 982, width: 1440, height: 875))
+        #expect(stacked.midX == 820)
+        #expect(stacked.midY == 1200.75)
+    }
+
+    @Test func traditionalGlassFitsWithinAnUnusuallySmallVisibleArea() {
+        let visible = CGRect(x: 50, y: -100, width: 180, height: 160)
+        let frame = OSDLayout.traditionalGlassFrame(in: visible)
+        #expect(visible.contains(frame))
+        #expect(frame.width == frame.height)
+    }
+
     @Test func finiteBrightnessIsClampedToTheDisplayRange() {
         #expect(BrightnessLevel(-0.1)?.value == 0)
         #expect(BrightnessLevel(0.42)?.value == 0.42)

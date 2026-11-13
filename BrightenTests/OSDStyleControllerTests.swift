@@ -5,6 +5,39 @@ import Testing
 
 @MainActor
 struct OSDStyleControllerTests {
+    @Test func traditionalGlassUsesOnlyItsLocalRendererAndKeepsConfirmedUpdates() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditionalGlass
+        fixture.controller.show(value: 1.5, for: 42, previousValue: 1.4, maximum: 2)
+        #expect(fixture.glass.values == [1.5])
+        #expect(fixture.glass.displayID == 42)
+        #expect(fixture.controller.displayID == 42)
+        #expect(fixture.controller.isVisible)
+        #expect(fixture.modern.values.isEmpty)
+        #expect(fixture.traditional.requests.isEmpty)
+        fixture.controller.update(value: 1.49)
+        #expect(fixture.glass.values == [1.5, 1.49])
+        fixture.controller.hide()
+        #expect(!fixture.glass.isVisible)
+    }
+
+    @Test func changingBetweenNativeAndGlassTraditionalCannotLeaveBothVisible() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditionalGlass
+        fixture.controller.show(value: 0.5, for: 17, previousValue: nil, maximum: 1)
+        fixture.preferences.appearance = .traditional
+        #expect(!fixture.glass.isVisible)
+        fixture.controller.show(value: 0.6, for: 42, previousValue: nil, maximum: 1)
+        let failure = fixture.traditional.failures.last
+        fixture.preferences.appearance = .traditionalGlass
+        failure?()
+        #expect(fixture.modern.values.isEmpty)
+        #expect(!fixture.controller.isVisible)
+        #expect(fixture.traditional.hidden.contains(42))
+    }
+
     @Test func defaultStyleAndModernSliderCallbacksKeepTheExistingPresentationPath() throws {
         let fixture = try OSDFixture()
         defer { fixture.close() }
@@ -95,6 +128,7 @@ struct OSDStyleControllerTests {
 @MainActor
 private final class OSDFixture {
     let modern = ModernOSDFixture()
+    let glass = ModernOSDFixture()
     let traditional = TraditionalOSDFixture()
     let clock = OSDClock()
     let preferences: OSDAppearancePreferences
@@ -105,7 +139,7 @@ private final class OSDFixture {
     init() throws {
         defaults = try #require(UserDefaults(suiteName: suite))
         preferences = OSDAppearancePreferences(defaults: defaults)
-        controller = OSDStyleController(preferences: preferences, modern: modern, traditional: traditional,
+        controller = OSDStyleController(preferences: preferences, modern: modern, glass: glass, traditional: traditional,
                                         now: { [clock] in clock.value })
     }
     func close() { controller.hide(); defaults.removePersistentDomain(forName: suite) }

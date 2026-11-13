@@ -119,6 +119,7 @@
 		D6F570714AFE650446CBDA98 /* OSDStyleController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B22C044A7B53EA721A9C31 /* OSDStyleController.swift */; };
 		58AB56AF1BE42CD6F1096CBD /* TraditionalOSD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCB901591B6604D66A96738 /* TraditionalOSD.swift */; };
 		39A4F6A5597AD8F9D41A958F /* OSDStyleControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */; };
+		1A4130BFD737AAE9C68906F0 /* TraditionalGlassOSDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B11188D76A9642E80EF5D88 /* TraditionalGlassOSDView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -352,6 +353,7 @@
 		A0B22C044A7B53EA721A9C31 /* OSDStyleController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDStyleController.swift; sourceTree = "<group>"; };
 		0BCB901591B6604D66A96738 /* TraditionalOSD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraditionalOSD.swift; sourceTree = "<group>"; };
 		0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDStyleControllerTests.swift; sourceTree = "<group>"; };
+		8B11188D76A9642E80EF5D88 /* TraditionalGlassOSDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraditionalGlassOSDView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -530,6 +532,7 @@
 		773EBE56C86AABEB4638AEE0 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				8B11188D76A9642E80EF5D88 /* TraditionalGlassOSDView.swift */,
 				29F9AFEFDBB5C818ABCFB503 /* Settings */,
 				9EC0687E26810B2AB09E8F75 /* BrightnessInputControls.swift */,
 				5F1761F2E1A79E464128B09A /* BrightnessMenu.swift */,
@@ -958,6 +961,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1A4130BFD737AAE9C68906F0 /* TraditionalGlassOSDView.swift in Sources */,
 				58AB56AF1BE42CD6F1096CBD /* TraditionalOSD.swift in Sources */,
 				D6F570714AFE650446CBDA98 /* OSDStyleController.swift in Sources */,
 				34A54DAEAE3561CDF54EF986 /* OSDAppearancePreferences.swift in Sources */,

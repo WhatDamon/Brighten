@@ -431,6 +431,23 @@
         }
       }
     },
+    "Classic layout with Liquid Glass. Adjust brightness with the keyboard or menu bar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classic layout with Liquid Glass. Adjust brightness with the keyboard or menu bar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典布局搭配液态玻璃。请通过键盘或菜单栏调节亮度。"
+          }
+        }
+      }
+    },
     "Close Window": {
       "extractionState": "manual",
       "localizations": {
@@ -2062,6 +2079,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "传统 OSD"
+          }
+        }
+      }
+    },
+    "Traditional OSD · Liquid Glass": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traditional OSD · Liquid Glass"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "传统 OSD · 液态玻璃"
           }
         }
       }
