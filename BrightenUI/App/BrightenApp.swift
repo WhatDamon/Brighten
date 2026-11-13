@@ -20,6 +20,7 @@ struct BrightenScenes: Scene {
     let displays: DisplayCatalog
     let input: BrightnessInputController
     let loginItem: LoginItemService
+    let osdPreferences: OSDAppearancePreferences
 
     var body: some Scene {
         Settings {
@@ -28,6 +29,7 @@ struct BrightenScenes: Scene {
                 .environment(brightness)
                 .environment(input)
                 .environment(loginItem)
+                .environment(osdPreferences)
         }
         .windowResizability(.contentSize)
     }
@@ -40,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let displays: DisplayCatalog
     private let input: BrightnessInputController
     private let loginItem: LoginItemService
+    private let osdPreferences: OSDAppearancePreferences
     private let scenes: NSHostingSceneRepresentation<BrightenScenes>
     private var menuBar: MenuBarController?
     private var terminationSignal: DispatchSourceSignal?
@@ -48,7 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var reopenRequested = false
 
     override init() {
-        let osd = OSDController()
+        let osdPreferences = OSDAppearancePreferences()
+        let osd = OSDStyleController(preferences: osdPreferences)
         let displays = DisplayCatalog()
         let brightness = BrightnessController(osd: osd)
         let input = BrightnessInputController(brightness: brightness, displays: displays)
@@ -57,8 +61,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.displays = displays
         self.input = input
         self.loginItem = loginItem
+        self.osdPreferences = osdPreferences
         scenes = NSHostingSceneRepresentation {
-            BrightenScenes(brightness: brightness, displays: displays, input: input, loginItem: loginItem)
+            BrightenScenes(brightness: brightness, displays: displays, input: input,
+                           loginItem: loginItem, osdPreferences: osdPreferences)
         }
         super.init()
     }

@@ -112,6 +112,13 @@
 		E118EA9E2E4196ABC7DFAFD5 /* LoginItemServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A8183E1129059342C461803 /* LoginItemServiceTests.swift */; };
 		13B81C5FF21933325B0D8A11 /* AppLaunchBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2436D6761B44098002370DCA /* AppLaunchBehaviorTests.swift */; };
 		D38A0FBD8F5B6E925DDDA813 /* LoginItemSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4BFE1DA5B0D42B30E2F26FD /* LoginItemSettingsView.swift */; };
+		412A108A498F958E87A60334 /* OSDAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9561C24DE9FC61F1FD6063 /* OSDAppearance.swift */; };
+		BCCA1BB83F739AE7184D166E /* TraditionalOSDRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8756DF51B7D15A345932CD /* TraditionalOSDRequestTests.swift */; };
+		34A54DAEAE3561CDF54EF986 /* OSDAppearancePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA2977A64AA3E11389BADA06 /* OSDAppearancePreferences.swift */; };
+		ADAC05337621B4476D0DCEBE /* OSDAppearancePreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51BE73EF052CF88645C453D7 /* OSDAppearancePreferencesTests.swift */; };
+		D6F570714AFE650446CBDA98 /* OSDStyleController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B22C044A7B53EA721A9C31 /* OSDStyleController.swift */; };
+		58AB56AF1BE42CD6F1096CBD /* TraditionalOSD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCB901591B6604D66A96738 /* TraditionalOSD.swift */; };
+		39A4F6A5597AD8F9D41A958F /* OSDStyleControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -338,6 +345,13 @@
 		5A8183E1129059342C461803 /* LoginItemServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemServiceTests.swift; sourceTree = "<group>"; };
 		2436D6761B44098002370DCA /* AppLaunchBehaviorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchBehaviorTests.swift; sourceTree = "<group>"; };
 		E4BFE1DA5B0D42B30E2F26FD /* LoginItemSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItemSettingsView.swift; sourceTree = "<group>"; };
+		AB9561C24DE9FC61F1FD6063 /* OSDAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDAppearance.swift; sourceTree = "<group>"; };
+		AF8756DF51B7D15A345932CD /* TraditionalOSDRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraditionalOSDRequestTests.swift; sourceTree = "<group>"; };
+		CA2977A64AA3E11389BADA06 /* OSDAppearancePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDAppearancePreferences.swift; sourceTree = "<group>"; };
+		51BE73EF052CF88645C453D7 /* OSDAppearancePreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDAppearancePreferencesTests.swift; sourceTree = "<group>"; };
+		A0B22C044A7B53EA721A9C31 /* OSDStyleController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDStyleController.swift; sourceTree = "<group>"; };
+		0BCB901591B6604D66A96738 /* TraditionalOSD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraditionalOSD.swift; sourceTree = "<group>"; };
+		0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDStyleControllerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -448,6 +462,8 @@
 		407A330A292AD4070FFB6295 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				A0B22C044A7B53EA721A9C31 /* OSDStyleController.swift */,
+				CA2977A64AA3E11389BADA06 /* OSDAppearancePreferences.swift */,
 				F15E7BEB4930E363A1B2F6A8 /* LoginItemService.swift */,
 				1FE4D54DE94A0C3FB336862A /* AutoBrightnessService.swift */,
 				3D9EAC558FC7932A5BE09608 /* BrightnessController.swift */,
@@ -473,6 +489,7 @@
 		563EEEEBCFA3EE943500A223 /* BrightenCore */ = {
 			isa = PBXGroup;
 			children = (
+				AB9561C24DE9FC61F1FD6063 /* OSDAppearance.swift */,
 				85A53E1A57FCBEBED225E35E /* Resources */,
 				CA367D5C14635A4608BA802D /* Localization.swift */,
 				0D94C1F7F015EE5FCB4FBB5C /* BrightnessFollowState.swift */,
@@ -527,6 +544,7 @@
 		845053E23007891E3677F7D2 /* BrightenCoreTests */ = {
 			isa = PBXGroup;
 			children = (
+				AF8756DF51B7D15A345932CD /* TraditionalOSDRequestTests.swift */,
 				766B4454A93E6C4BF2971AFE /* LocalizationTests.swift */,
 				061E57607A420B327F3F0416 /* BrightnessKeyEventTests.swift */,
 				B1B0A67365C71C8992D04EF6 /* BrightnessPipelineTests.swift */,
@@ -547,6 +565,7 @@
 		887B58ED765304B9345D8967 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				0BCB901591B6604D66A96738 /* TraditionalOSD.swift */,
 				3D8D7EA3E485994656F5BE8E /* AppLaunchBehavior.swift */,
 				0547EAD324F4121FB05731E9 /* BrightnessDiagnostics.swift */,
 				7608098EAD5F49CD64D646BB /* AppInformation.swift */,
@@ -602,6 +621,8 @@
 		BC2DA08BCB5C14A4E334354B /* BrightenTests */ = {
 			isa = PBXGroup;
 			children = (
+				0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */,
+				51BE73EF052CF88645C453D7 /* OSDAppearancePreferencesTests.swift */,
 				2436D6761B44098002370DCA /* AppLaunchBehaviorTests.swift */,
 				5A8183E1129059342C461803 /* LoginItemServiceTests.swift */,
 				E72BD16EF16237627DF34BAC /* AppInformationTests.swift */,
@@ -937,6 +958,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				58AB56AF1BE42CD6F1096CBD /* TraditionalOSD.swift in Sources */,
+				D6F570714AFE650446CBDA98 /* OSDStyleController.swift in Sources */,
+				34A54DAEAE3561CDF54EF986 /* OSDAppearancePreferences.swift in Sources */,
 				D38A0FBD8F5B6E925DDDA813 /* LoginItemSettingsView.swift in Sources */,
 				548369C6D82D7287BCA997C6 /* AppLaunchBehavior.swift in Sources */,
 				74C19AAE428A776DC0F935CD /* LoginItemService.swift in Sources */,
@@ -997,6 +1021,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				39A4F6A5597AD8F9D41A958F /* OSDStyleControllerTests.swift in Sources */,
+				ADAC05337621B4476D0DCEBE /* OSDAppearancePreferencesTests.swift in Sources */,
 				13B81C5FF21933325B0D8A11 /* AppLaunchBehaviorTests.swift in Sources */,
 				E118EA9E2E4196ABC7DFAFD5 /* LoginItemServiceTests.swift in Sources */,
 				5D87AE1BB48497E0E1DFB44D /* AppInformationTests.swift in Sources */,
@@ -1021,6 +1047,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCCA1BB83F739AE7184D166E /* TraditionalOSDRequestTests.swift in Sources */,
 				66E431BBE3EA08338BFBAEB5 /* LocalizationTests.swift in Sources */,
 				B2F953AC11764018D28AFD9A /* BrightnessKeyEventTests.swift in Sources */,
 				FD170F5047A7EF3854F455AD /* BrightnessPipelineTests.swift in Sources */,
@@ -1041,6 +1068,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				412A108A498F958E87A60334 /* OSDAppearance.swift in Sources */,
 				927A76F0CD45371EF062F9E4 /* Localization.swift in Sources */,
 				A5EA828EA59324E836C18265 /* BrightnessFollowState.swift in Sources */,
 				F04ECDF251ED9E9A6824B4B8 /* BrightnessKeyEvent.swift in Sources */,

@@ -1199,23 +1199,6 @@
         }
       }
     },
-    "OSD style switching is not available yet. This control is a placeholder.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OSD style switching is not available yet. This control is a placeholder."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OSD 样式切换尚未提供，此项暂为占位。"
-          }
-        }
-      }
-    },
     "Open Login Items Settings…": {
       "extractionState": "manual",
       "localizations": {
@@ -2066,6 +2049,23 @@
         }
       }
     },
+    "Traditional OSD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traditional OSD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "传统 OSD"
+          }
+        }
+      }
+    },
     "Unable to update launch at login: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2182,6 +2182,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "F1/F2 调节鼠标所在屏幕"
+          }
+        }
+      }
+    },
+    "Uses the classic macOS brightness indicator. Adjust brightness with the keyboard or menu bar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses the classic macOS brightness indicator. Adjust brightness with the keyboard or menu bar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用经典的 macOS 亮度提示。请通过键盘或菜单栏调节亮度。"
           }
         }
       }

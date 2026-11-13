@@ -1,0 +1,138 @@
+import BrightenCore
+import Foundation
+import Testing
+@testable import BrightenUI
+
+@MainActor
+struct OSDStyleControllerTests {
+    @Test func defaultStyleAndModernSliderCallbacksKeepTheExistingPresentationPath() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        var changes: [Double] = []
+        fixture.controller.onLevelChange = { _, value in changes.append(value) }
+        fixture.controller.show(value: 0.5, for: 17, previousValue: 0.4, maximum: 1)
+        #expect(fixture.modern.values == [0.5])
+        #expect(fixture.traditional.requests.isEmpty)
+        fixture.modern.onLevelChange?(17, 0.6)
+        #expect(changes == [0.6])
+    }
+
+    @Test func traditionalStyleUsesOnlyTheNativeHelperOnTheRequestedDisplay() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: 1.5, for: 42, previousValue: 1.4, maximum: 2)
+        #expect(fixture.modern.values.isEmpty)
+        #expect(fixture.traditional.requests.last?.displayID == 42)
+        #expect(fixture.traditional.requests.last?.filledChiclets == 7500)
+        #expect(fixture.controller.displayID == 42)
+        #expect(fixture.controller.isVisible)
+    }
+
+    @Test func helperFailureFallsBackToModernUsingTheLatestConfirmedValue() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: 0.5, for: 42, previousValue: nil, maximum: 1)
+        fixture.clock.value += 0.4
+        fixture.controller.update(value: 0.49)
+        #expect(fixture.traditional.requests.last?.millisecondsUntilFade == 600)
+        fixture.traditional.failures.last?()
+        #expect(fixture.modern.values == [0.49])
+        #expect(fixture.modern.displayID == 42)
+        #expect(fixture.controller.isVisible)
+    }
+
+    @Test func aLateFailureCannotResurrectHiddenOSDOrTargetADifferentDisplay() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: 0.5, for: 17, previousValue: nil, maximum: 1)
+        let oldFailure = fixture.traditional.failures.last
+        fixture.controller.show(value: 0.8, for: 42, previousValue: nil, maximum: 1)
+        oldFailure?()
+        #expect(fixture.modern.values.isEmpty)
+        #expect(fixture.controller.displayID == 42)
+        let failure = fixture.traditional.failures.last
+        fixture.controller.hide()
+        failure?()
+        #expect(fixture.modern.values.isEmpty)
+        #expect(!fixture.controller.isVisible)
+        #expect(fixture.controller.displayID == nil)
+        #expect(fixture.traditional.hidden.contains(42))
+    }
+
+    @Test func styleChangesDismissThePreviousPresentationAndTakeEffectOnTheNextKey() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: 0.5, for: 17, previousValue: nil, maximum: 1)
+        fixture.preferences.appearance = .system
+        #expect(!fixture.controller.isVisible)
+        #expect(fixture.traditional.hidden.contains(17))
+        fixture.controller.show(value: 0.6, for: 42, previousValue: nil, maximum: 1)
+        #expect(fixture.modern.values == [0.6])
+        #expect(fixture.traditional.requests.count == 1)
+    }
+
+    @Test func invalidRequestsAndReadbackAfterExpiryNeverReachTheHelper() throws {
+        let fixture = try OSDFixture()
+        defer { fixture.close() }
+        fixture.preferences.appearance = .traditional
+        fixture.controller.show(value: .nan, for: 42, previousValue: nil, maximum: 1)
+        #expect(fixture.traditional.requests.isEmpty)
+        #expect(fixture.modern.values.isEmpty)
+        fixture.controller.show(value: 0.5, for: 42, previousValue: nil, maximum: 1)
+        fixture.clock.value += 2
+        fixture.controller.update(value: 0.49)
+        #expect(fixture.traditional.requests.count == 1)
+        #expect(!fixture.controller.isVisible)
+        fixture.traditional.failures.last?()
+        #expect(fixture.modern.values.isEmpty)
+    }
+}
+
+@MainActor
+private final class OSDFixture {
+    let modern = ModernOSDFixture()
+    let traditional = TraditionalOSDFixture()
+    let clock = OSDClock()
+    let preferences: OSDAppearancePreferences
+    let controller: OSDStyleController
+    let defaults: UserDefaults
+    let suite = "org.damon233.brighten.osd-routing-tests.\(UUID())"
+
+    init() throws {
+        defaults = try #require(UserDefaults(suiteName: suite))
+        preferences = OSDAppearancePreferences(defaults: defaults)
+        controller = OSDStyleController(preferences: preferences, modern: modern, traditional: traditional,
+                                        now: { [clock] in clock.value })
+    }
+    func close() { controller.hide(); defaults.removePersistentDomain(forName: suite) }
+}
+
+@MainActor private final class OSDClock { var value = 10.0 }
+
+@MainActor
+private final class ModernOSDFixture: BrightnessOSDProviding {
+    var displayID: UInt32?
+    var isVisible = false
+    var values: [Double] = []
+    var onLevelChange: (@MainActor (UInt32, Double) -> Void)?
+    func show(value: Double, for displayID: UInt32, previousValue: Double?, maximum: Double) {
+        self.displayID = displayID; isVisible = true; values.append(value)
+    }
+    func update(value: Double) { values.append(value) }
+    func hide() { isVisible = false; displayID = nil }
+}
+
+@MainActor
+private final class TraditionalOSDFixture: TraditionalOSDDisplaying {
+    var requests: [TraditionalOSDRequest] = []
+    var failures: [@MainActor @Sendable () -> Void] = []
+    var hidden: [UInt32] = []
+    func show(_ request: TraditionalOSDRequest, onFailure: @escaping @MainActor @Sendable () -> Void) {
+        requests.append(request); failures.append(onFailure)
+    }
+    func hide(displayID: UInt32) { hidden.append(displayID) }
+}

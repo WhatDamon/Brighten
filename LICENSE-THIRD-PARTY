@@ -3,10 +3,16 @@
 The Apple Silicon registry-pairing approach and IOAVService packet transport in
 `IOAVTransport.swift` are adapted from MonitorControl's `Arm64DDC.swift`.
 
+The Traditional OSD XPC connection and helper selectors in `TraditionalOSD.swift`
+are adapted from `OSDUtils.swift` and `Bridging-Header.h`. Brighten adds input
+validation, normalized brightness ranges, presentation ownership, stale-error
+guards, and fallback to its modern OSD. The classic indicator is rendered by
+macOS's OSDUIHelper service, not by copied artwork.
+
 Source: https://github.com/MonitorControl/MonitorControl
 Revision: 7cfe64500d19cbbcbf82121a91c826f658a403bd
 
-Copyright © MonitorControl. @JoniVR, @theOneyouseek, @waydabber and others.
+Copyright © MonitorControl. @victorchabbert, @JoniVR, @theOneyouseek, @waydabber and others.
 
 MIT License
 

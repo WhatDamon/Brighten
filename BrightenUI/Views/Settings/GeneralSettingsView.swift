@@ -4,6 +4,7 @@ import SwiftUI
 struct GeneralSettingsView: View {
     @Environment(BrightnessInputController.self) private var input
     @Environment(LoginItemService.self) private var loginItem
+    @Environment(OSDAppearancePreferences.self) private var osdPreferences
     @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
 
     var body: some View {
@@ -31,12 +32,16 @@ struct GeneralSettingsView: View {
             Section { LoginItemSettingsView() }
 
             Section {
-                Picker(L10n.text("OSD style"), selection: .constant("system")) {
-                    Text(L10n.text("System style")).tag("system")
+                Picker(L10n.text("OSD style"), selection: Binding(
+                    get: { osdPreferences.appearance }, set: { osdPreferences.appearance = $0 }
+                )) {
+                    Text(L10n.text("System style")).tag(OSDAppearance.system)
+                    Text(L10n.text("Traditional OSD")).tag(OSDAppearance.traditional)
                 }
-                .disabled(true)
             } footer: {
-                Text(L10n.text("OSD style switching is not available yet. This control is a placeholder."))
+                if osdPreferences.appearance == .traditional {
+                    Text(L10n.text("Uses the classic macOS brightness indicator. Adjust brightness with the keyboard or menu bar."))
+                }
             }
         }
         .formStyle(.grouped)
