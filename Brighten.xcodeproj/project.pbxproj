@@ -262,7 +262,6 @@
 		6873AE46A84DBBA341FFFC92 /* DisplayEffectsHDRCalibrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayEffectsHDRCalibrationTests.swift; sourceTree = "<group>"; };
 		6A2E394B333B93E2A0CE257C /* extended-brightness.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "extended-brightness.md"; sourceTree = "<group>"; };
 		6CA8FAF91B7F43202A11CC5B /* DisplayEffectsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayEffectsController.swift; sourceTree = "<group>"; };
-		6D9E9F97C5C0B9278BE27D2E /* build_and_run.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = build_and_run.sh; sourceTree = "<group>"; };
 		713891BBF1EB6F57E1BCBEAE /* HardwareDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareDisplay.swift; sourceTree = "<group>"; };
 		72324F35B83C76DABB8A7126 /* BrightnessPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessPipeline.swift; sourceTree = "<group>"; };
 		7787825112F4FB8F4B781C4A /* OSDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDTests.swift; sourceTree = "<group>"; };
@@ -289,7 +288,6 @@
 		BB1B4D57C357152F0CFDAA7A /* NativeBrightnessMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBrightnessMonitorTests.swift; sourceTree = "<group>"; };
 		BF9946EF93462FF8ABD1A520 /* .gitignore */ = {isa = PBXFileReference; path = .gitignore; sourceTree = "<group>"; };
 		BFD54107BD99ED201688F1DC /* OSDHoverGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDHoverGate.swift; sourceTree = "<group>"; };
-		C49C632AFCBD50F455D05E1F /* environment.toml */ = {isa = PBXFileReference; path = environment.toml; sourceTree = "<group>"; };
 		C4E6C3B19A0205E9638F8C38 /* DisplayEffectsHDRModeBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayEffectsHDRModeBridgeTests.swift; sourceTree = "<group>"; };
 		C5D07C6EEED732A1424EEC7E /* BrightnessReadToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessReadToken.swift; sourceTree = "<group>"; };
 		C5D91C3B8FB87694357310E6 /* Brighten.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Brighten.icon; sourceTree = "<group>"; };
@@ -384,12 +382,10 @@
 		02AEB7C6CF5DA8821CB711A2 = {
 			isa = PBXGroup;
 			children = (
-				BCF9FFAF7E5E2BBA32707378 /* .codex */,
 				05186F6A1AF3CD89AAD3A744 /* Application */,
 				D1E0B7A8031355A8F89BA9F6 /* Configuration */,
 				A203BB673BD3EFB8BF1882EA /* docs */,
 				AA0066955B67DE5A453D33DB /* Resources */,
-				1E58A0E2C2F6AC7C15D95F39 /* script */,
 				3F28952134C9CDA70C589381 /* Sources */,
 				ED48BD9C2DFFBDA7F27DC458 /* Tests */,
 				BF9946EF93462FF8ABD1A520 /* .gitignore */,
@@ -405,14 +401,6 @@
 				42361C4D9DBC23205B112893 /* BrightenMain.swift */,
 			);
 			path = Application;
-			sourceTree = "<group>";
-		};
-		1E58A0E2C2F6AC7C15D95F39 /* script */ = {
-			isa = PBXGroup;
-			children = (
-				6D9E9F97C5C0B9278BE27D2E /* build_and_run.sh */,
-			);
-			path = script;
 			sourceTree = "<group>";
 		};
 		3F28952134C9CDA70C589381 /* Sources */ = {
@@ -535,14 +523,6 @@
 			path = Support;
 			sourceTree = "<group>";
 		};
-		921E81C77FE275A10387BD14 /* environments */ = {
-			isa = PBXGroup;
-			children = (
-				C49C632AFCBD50F455D05E1F /* environment.toml */,
-			);
-			path = environments;
-			sourceTree = "<group>";
-		};
 		A203BB673BD3EFB8BF1882EA /* docs */ = {
 			isa = PBXGroup;
 			children = (
@@ -582,14 +562,6 @@
 				F300826F2DD8C62F72B3541C /* MenuBarPanelTests.swift */,
 			);
 			path = BrightenTests;
-			sourceTree = "<group>";
-		};
-		BCF9FFAF7E5E2BBA32707378 /* .codex */ = {
-			isa = PBXGroup;
-			children = (
-				921E81C77FE275A10387BD14 /* environments */,
-			);
-			path = .codex;
 			sourceTree = "<group>";
 		};
 		C551535FCA7F5633A4202A5C /* BrightenHardwareTests */ = {
