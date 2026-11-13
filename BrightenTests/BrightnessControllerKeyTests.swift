@@ -45,7 +45,7 @@ struct BrightnessControllerKeyTests {
 
         #expect(await fixture.hardware.writtenValues() == [94])
         #expect(fixture.controller.devices[999]?.confirmed?.current == 94)
-        #expect(fixture.controller.devices[999]?.level == 0.94)
+        #expect(fixture.controller.devices[999]?.level == 0.9375)
     }
 
 
@@ -77,7 +77,7 @@ struct BrightnessControllerKeyTests {
         try await waitUntil { fixture.controller.devices[999]?.isWriting == false }
         #expect(await fixture.hardware.writtenValues() == [94, 81])
         #expect(fixture.controller.devices[999]?.confirmed?.current == 81)
-        #expect(fixture.controller.devices[999]?.level == 0.81)
+        #expect(fixture.controller.devices[999]?.level == 0.8125)
     }
 
 

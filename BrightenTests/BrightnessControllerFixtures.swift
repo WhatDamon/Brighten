@@ -46,13 +46,14 @@ final class FixtureOSD: BrightnessOSDProviding {
     var isVisible = false
     var onLevelChange: (@MainActor (UInt32, Double) -> Void)?
     var shownValues: [Double] = []
+    var updatedValues: [Double] = []
 
     func show(value: Double, for displayID: UInt32, previousValue: Double?, maximum: Double) {
         self.displayID = displayID
         isVisible = true
         shownValues.append(value)
     }
-    func update(value: Double) {}
+    func update(value: Double) { updatedValues.append(value) }
     func hide() { isVisible = false; displayID = nil }
 }
 

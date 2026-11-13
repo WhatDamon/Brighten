@@ -245,8 +245,13 @@ final class BrightnessController {
         }
         let software = output.gammaFactor != nil || output.shadeOpacity != nil || output.edrFactor != nil
         devices[id]?.hasSoftwareOutput = software
-        devices[id]?.confirmedLevel = software || state.hdrBoostEnabled || state.externalHDRActive ? level : actual.map {
-            BrightnessPipeline.logicalLevel(hardware: $0.normalized, preferences: state.preferences)
+        devices[id]?.confirmedLevel = software || state.hdrBoostEnabled || state.externalHDRActive ? level : actual.map { reading in
+            // The exact logical stop can fall between hardware integer codes.
+            // A matching code verifies the target; inverse-mapping it would
+            // replace e.g. 56.25% with 56% and pull the OSD inside a segment.
+            if let hardwareLevel = output.hardwareLevel,
+               (try? reading.rawValue(for: hardwareLevel)) == reading.current { return level }
+            return BrightnessPipeline.logicalLevel(hardware: reading.normalized, preferences: state.preferences)
         } ?? level
         devices[id]?.error = nil
     }
@@ -389,9 +394,11 @@ final class BrightnessController {
             do {
                 let value = try await hardware.read(displayID: id)
                 if !Task.isCancelled, token.canAdopt(current: readToken(for: id), hasOutstandingWrite: writers[id] != nil) {
+                    let previous = devices[id]?.confirmed
                     devices[id]?.confirmed = value
                     if let state = devices[id], !state.hasSoftwareOutput, !state.hdrBoostEnabled, !state.externalHDRActive {
-                        let logical = BrightnessPipeline.logicalLevel(hardware: value.normalized, preferences: state.preferences)
+                        let logical = previous == value ? state.confirmedLevel
+                            : BrightnessPipeline.logicalLevel(hardware: value.normalized, preferences: state.preferences)
                         devices[id]?.level = logical
                         devices[id]?.confirmedLevel = logical
                     }
@@ -522,7 +529,8 @@ final class BrightnessController {
               let reading = try? DDCBrightnessReading(current: raw, maximum: previous.maximum) else { return }
         state.confirmed = reading
         if !state.hdrBoostEnabled && !state.hasSoftwareOutput {
-            let logical = BrightnessPipeline.logicalLevel(hardware: reading.normalized, preferences: state.preferences)
+            let logical = previous == reading ? state.confirmedLevel
+                : BrightnessPipeline.logicalLevel(hardware: reading.normalized, preferences: state.preferences)
             state.level = logical
             state.confirmedLevel = logical
         }
