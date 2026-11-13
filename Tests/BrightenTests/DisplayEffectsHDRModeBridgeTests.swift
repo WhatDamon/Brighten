@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Brighten
+@testable import BrightenUI
 
 @MainActor
 private final class DisplayEffectsHDRState {

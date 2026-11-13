@@ -3,7 +3,7 @@ import BrightenCore
 import BrightenHardware
 import Foundation
 import Testing
-@testable import Brighten
+@testable import BrightenUI
 
 @MainActor
 struct BrightnessControllerTests {
@@ -482,7 +482,8 @@ struct BrightnessControllerTests {
         await fixture.hardware.setUnavailable()
         await fixture.controller.refresh()
         #expect(fixture.controller.devices[999]?.canControl == true)
-        let input = fixture.input(harness: InputKeyHarness())
+        let harness = InputKeyHarness()
+        let input = fixture.input(harness: harness)
         defer { input.stop() }
         input.start()
         #expect(input.automatic.hasBuiltin == false)
@@ -504,7 +505,7 @@ private final class Fixture {
     let osd = FixtureOSD()
     let controller: BrightnessController
     private let defaults: UserDefaults
-    private let suite = "dev.brighten.controller-tests.\(UUID())"
+    private let suite = "org.damon233.brighten.controller-tests.\(UUID())"
 
     init(preferences: BrightnessPreferences = .init()) throws {
         defaults = try #require(UserDefaults(suiteName: suite))

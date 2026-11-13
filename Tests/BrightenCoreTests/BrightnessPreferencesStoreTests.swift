@@ -4,7 +4,7 @@ import Testing
 
 struct BrightnessPreferencesStoreTests {
     @Test func settingsFollowPhysicalUUIDsAndMissingIdentityIsNeverPersisted() throws {
-        let suite = "dev.brighten.tests.\(UUID())"
+        let suite = "org.damon233.brighten.tests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = BrightnessPreferencesStore(defaults: defaults)
@@ -19,7 +19,7 @@ struct BrightnessPreferencesStoreTests {
     }
 
     @Test func invalidOrCorruptPreferencesFallBackToSafeDefaults() throws {
-        let suite = "dev.brighten.tests.\(UUID())"
+        let suite = "org.damon233.brighten.tests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = BrightnessPreferencesStore(defaults: defaults)

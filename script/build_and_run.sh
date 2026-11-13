@@ -3,72 +3,51 @@ set -euo pipefail
 
 MODE="${1:-run}"
 APP_NAME="Brighten"
-BUNDLE_ID="dev.brighten.app"
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_CONFIGURATION="${CONFIGURATION:-Debug}"
+BUILD_ROOT="$PROJECT_ROOT/DerivedData"
 APP_BUNDLE="$PROJECT_ROOT/dist/$APP_NAME.app"
-CONTENTS="$APP_BUNDLE/Contents"
-ICON_INFO="$PROJECT_ROOT/.build/app-icon-info.plist"
 
 case "$MODE" in
-    run|--debug|--logs|--telemetry|--verify) ;;
-    *) echo "usage: $0 [run|--debug|--logs|--telemetry|--verify]" >&2; exit 2 ;;
+    run|--build-only|--debug|--logs|--telemetry|--verify) ;;
+    *) echo "usage: $0 [run|--build-only|--debug|--logs|--telemetry|--verify]" >&2; exit 2 ;;
 esac
 
 cd "$PROJECT_ROOT"
-pkill -x "$APP_NAME" >/dev/null 2>&1 || true
-for attempt in {1..40}; do
-    pgrep -x "$APP_NAME" >/dev/null || break
-    sleep 0.2
-done
-if pgrep -x "$APP_NAME" >/dev/null; then
-    echo "$APP_NAME is still restoring display settings; retry after it exits." >&2
-    exit 1
+if [[ "$MODE" != "--build-only" ]]; then
+    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+    for attempt in {1..40}; do
+        pgrep -x "$APP_NAME" >/dev/null || break
+        sleep 0.2
+    done
+    if pgrep -x "$APP_NAME" >/dev/null; then
+        echo "$APP_NAME is still restoring display settings; retry after it exits." >&2
+        exit 1
+    fi
 fi
-swift build
-BUILD_DIRECTORY="$(swift build --show-bin-path)"
-mkdir -p "$CONTENTS/MacOS"
-cp "$BUILD_DIRECTORY/$APP_NAME" "$CONTENTS/MacOS/$APP_NAME"
-mkdir -p "$CONTENTS/Resources"
-cp "$PROJECT_ROOT/LICENSE" "$CONTENTS/Resources/LICENSE"
-cp "$PROJECT_ROOT/LICENSE-THIRD-PARTY" "$CONTENTS/Resources/LICENSE-THIRD-PARTY"
 
-cat > "$CONTENTS/Info.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleExecutable</key><string>$APP_NAME</string>
-    <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
-    <key>CFBundleName</key><string>$APP_NAME</string>
-    <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.1.0</string>
-    <key>CFBundleVersion</key><string>1</string>
-    <key>LSMinimumSystemVersion</key><string>26.0</string>
-    <key>NSPrincipalClass</key><string>NSApplication</string>
-    <key>NSHighResolutionCapable</key><true/>
-    <key>LSUIElement</key><true/>
-</dict>
-</plist>
-PLIST
+xcodebuild build -quiet \
+    -project "$PROJECT_ROOT/Brighten.xcodeproj" \
+    -scheme "$APP_NAME" \
+    -configuration "$BUILD_CONFIGURATION" \
+    -destination 'platform=macOS' \
+    -derivedDataPath "$BUILD_ROOT"
 
-# Compile the editable Icon Composer source, preserving layered appearances and
-# generating the .icns fallback. Use actool's metadata rather than guessing keys.
-xcrun actool "$PROJECT_ROOT/Resources/Brighten.icon" \
-    --compile "$CONTENTS/Resources" \
-    --platform macosx \
-    --minimum-deployment-target 26.0 \
-    --target-device mac \
-    --app-icon Brighten \
-    --output-partial-info-plist "$ICON_INFO" \
-    --output-format human-readable-text \
-    --warnings --notices
-/usr/libexec/PlistBuddy -c "Merge '$ICON_INFO'" "$CONTENTS/Info.plist"
-
-codesign --force --sign - "$APP_BUNDLE"
+# Publish the complete Xcode-built bundle; Xcode owns icons, plist, embedded
+# frameworks and signing. Replacing it removes stale prototype build resources.
+mkdir -p "$PROJECT_ROOT/dist"
+STAGED_BUNDLE="$(mktemp -d "$PROJECT_ROOT/dist/.brighten-stage.XXXXXX")"
+trap 'rm -rf "$STAGED_BUNDLE"' EXIT
+/usr/bin/ditto "$BUILD_ROOT/Build/Products/$BUILD_CONFIGURATION/$APP_NAME.app" "$STAGED_BUNDLE/$APP_NAME.app"
+rm -rf "$APP_BUNDLE"
+mv "$STAGED_BUNDLE/$APP_NAME.app" "$APP_BUNDLE"
 
 case "$MODE" in
+    --build-only)
+        echo "Built $APP_BUNDLE"
+        ;;
     --debug)
-        lldb -- "$CONTENTS/MacOS/$APP_NAME"
+        lldb -- "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
         ;;
     --logs|--telemetry)
         /usr/bin/open -n "$APP_BUNDLE"

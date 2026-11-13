@@ -3,9 +3,8 @@ import Darwin
 import OSLog
 
 @MainActor
-@main
-enum BrightenApp {
-    static func main() {
+public enum BrightenApplication {
+    public static func run() {
         let application = NSApplication.shared
         let delegate = AppDelegate()
         application.delegate = delegate
@@ -33,7 +32,7 @@ struct BrightenScenes: Scene {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let logger = Logger(subsystem: "dev.brighten.app", category: "Application")
+    private let logger = Logger(subsystem: "org.damon233.brighten", category: "Application")
     private let brightness: BrightnessController
     private let displays: DisplayCatalog
     private let input: BrightnessInputController

@@ -3,7 +3,7 @@ import Foundation
 /// Serializes complete transactions and drops cancelled work before it can
 /// issue hardware calls. A synchronous I/O call already in flight must finish.
 final class HardwareQueue: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "dev.brighten.hardware", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "org.damon233.brighten.hardware", qos: .userInitiated)
 
     func perform<T: Sendable>(_ operation: @escaping @Sendable () throws -> T) async throws -> T {
         try await performCancellable { _ in try operation() }

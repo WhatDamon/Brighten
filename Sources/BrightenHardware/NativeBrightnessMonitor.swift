@@ -48,7 +48,7 @@ public final class NativeBrightnessMonitor: Sendable {
 }
 
 private final class NativeBrightnessMonitorState: @unchecked Sendable {
-    let queue = DispatchQueue(label: "dev.brighten.native-brightness", qos: .userInitiated)
+    let queue = DispatchQueue(label: "org.damon233.brighten.native-brightness", qos: .userInitiated)
     private let driver: any NativeBrightnessDriving
     private let change: @Sendable (NativeBrightnessSample) -> Void
     private var source: (id: UInt32, identity: String, token: UUID)?

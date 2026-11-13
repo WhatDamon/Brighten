@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Brighten
+@testable import BrightenUI
 
 @MainActor
 struct AutoBrightnessServiceTests {
@@ -133,7 +133,7 @@ struct AutoBrightnessServiceTests {
 private final class AutoFixture {
     let source = AutoSourceFixture()
     let defaults: UserDefaults
-    let suite = "dev.brighten.auto-tests.\(UUID())"
+    let suite = "org.damon233.brighten.auto-tests.\(UUID())"
     var displays: [AutoBrightnessDisplay] = []
     var applied: [(UInt32, Double)] = []
     lazy var service = AutoBrightnessService(defaults: defaults, source: source,

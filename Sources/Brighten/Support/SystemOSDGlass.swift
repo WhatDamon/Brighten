@@ -7,7 +7,7 @@ enum SystemOSDGlass {
     static let material: Glass = resolve()
 
     private typealias Getter = @convention(thin) () -> Glass
-    private static let logger = Logger(subsystem: "dev.brighten.app", category: "OSDGlass")
+    private static let logger = Logger(subsystem: "org.damon233.brighten", category: "OSDGlass")
 
     private static func resolve() -> Glass {
         // Validated against macOS 27.2.1: Glass is a single-field wrapper of

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import Testing
-@testable import Brighten
+@testable import BrightenUI
 
 @MainActor
 struct MenuBarPanelTests {
