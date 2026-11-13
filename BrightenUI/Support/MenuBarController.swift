@@ -14,8 +14,9 @@ final class MenuBarPopoverState {
 @MainActor
 final class MenuBarController: NSObject, NSWindowDelegate {
     private let statusItem: NSStatusItem
-    private let panel: MenuBarPanel
-    private let hosting: NSHostingController<AnyView>
+    private var panel: MenuBarPanel?
+    private var hosting: NSHostingController<AnyView>?
+    private let makeContent: @MainActor () -> AnyView
     private let presentation: MenuBarPopoverState
     private let defaults: UserDefaults
     private let synchronize: @MainActor () async -> Void
@@ -33,12 +34,11 @@ final class MenuBarController: NSObject, NSWindowDelegate {
 
     init<Content: View>(presentation: MenuBarPopoverState, defaults: UserDefaults = .standard,
                         synchronize: @escaping @MainActor () async -> Void,
-                        @ViewBuilder content: () -> Content) {
+                        @ViewBuilder content: @escaping @MainActor () -> Content) {
         self.presentation = presentation
         self.defaults = defaults
         self.synchronize = synchronize
-        hosting = NSHostingController(rootView: AnyView(content()))
-        panel = MenuBarPanel(contentController: hosting)
+        makeContent = { AnyView(content()) }
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
@@ -54,13 +54,6 @@ final class MenuBarController: NSObject, NSWindowDelegate {
             button.action = #selector(togglePanel(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
-        hosting.sizingOptions = [.preferredContentSize]
-        panel.delegate = self
-        panel.onDismiss = { [weak self] in self?.close() }
-        sizeObservation = hosting.observe(\.preferredContentSize, options: [.new]) { [weak self] _, _ in
-            Task { @MainActor [weak self] in self?.resizePanel() }
-        }
-
         defaultsObserver = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.updateVisibility() } }
@@ -85,6 +78,21 @@ final class MenuBarController: NSObject, NSWindowDelegate {
 
     isolated deinit { stop() }
 
+    private func preparePanel() -> MenuBarPanel {
+        if let panel { return panel }
+        let hosting = NSHostingController(rootView: makeContent())
+        let panel = MenuBarPanel(contentController: hosting)
+        self.hosting = hosting
+        self.panel = panel
+        hosting.sizingOptions = [.preferredContentSize]
+        panel.delegate = self
+        panel.onDismiss = { [weak self] in self?.close() }
+        sizeObservation = hosting.observe(\.preferredContentSize, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in self?.resizePanel() }
+        }
+        return panel
+    }
+
     private func updateVisibility() {
         guard !isStopped else { return }
         let visible = defaults.object(forKey: "showMenuBarIcon") as? Bool ?? true
@@ -95,7 +103,7 @@ final class MenuBarController: NSObject, NSWindowDelegate {
     @objc private func togglePanel(_ sender: NSStatusBarButton) {
         guard !isStopped, statusItem.isVisible, let window = sender.window,
               let screen = window.screen else { return }
-        if panel.isVisible, anchorScreenID == screen.displayID {
+        if panel?.isVisible == true, anchorScreenID == screen.displayID {
             close()
             return
         }
@@ -106,7 +114,8 @@ final class MenuBarController: NSObject, NSWindowDelegate {
         anchorButton?.highlight(false)
         anchorButton = sender
         anchorScreenID = screen.displayID
-        hosting.view.layoutSubtreeIfNeeded()
+        let panel = preparePanel()
+        hosting?.view.layoutSubtreeIfNeeded()
         resizePanel()
         // Anchor to the actual clicked button, never the mouse's current screen
         // or a remembered global frame. Resizing keeps its top edge anchored.
@@ -118,7 +127,7 @@ final class MenuBarController: NSObject, NSWindowDelegate {
     }
 
     private func resizePanel() {
-        guard !isStopped, let button = anchorButton, let window = button.window,
+        guard !isStopped, let panel, let hosting, let button = anchorButton, let window = button.window,
               let screen = window.screen else { return }
         let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         let preferred = hosting.preferredContentSize.height
@@ -134,7 +143,7 @@ final class MenuBarController: NSObject, NSWindowDelegate {
     func close() {
         synchronization?.cancel()
         synchronization = nil
-        panel.orderOut(nil)
+        panel?.orderOut(nil)
         stopEventMonitors()
         clearAnchor()
     }
@@ -154,7 +163,7 @@ final class MenuBarController: NSObject, NSWindowDelegate {
         let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: clicks) { [weak self] event in
             MainActor.assumeIsolated {
-                guard let self, self.panel.isVisible else { return }
+                guard let self, self.panel?.isVisible == true else { return }
                 // Let a second click on the status button reach its toggle action.
                 if event.window !== self.panel, event.window !== self.anchorButton?.window { self.close() }
             }
@@ -193,5 +202,8 @@ final class MenuBarController: NSObject, NSWindowDelegate {
         screenObserver = nil
         spaceObserver = nil
         NSStatusBar.system.removeStatusItem(statusItem)
+        panel?.close()
+        panel = nil
+        hosting = nil
     }
 }

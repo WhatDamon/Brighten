@@ -5,6 +5,27 @@ import Testing
 
 @MainActor
 struct MenuBarPanelTests {
+    @Test func menuBuildsItsContentOnlyOnFirstOpenAndReusesIt() throws {
+        _ = NSApplication.shared
+        var creations = 0
+        let menu = MenuBarController(presentation: MenuBarPopoverState(), synchronize: {}) {
+            creations += 1
+            return Color.clear.frame(width: 300, height: 120)
+        }
+        defer { menu.stop() }
+        #expect(creations == 0)
+        menu.close()
+        #expect(creations == 0)
+        let anchor = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        defer { NSStatusBar.system.removeStatusItem(anchor) }
+        let button = try #require(anchor.button)
+        #expect(NSApp.sendAction(NSSelectorFromString("togglePanel:"), to: menu, from: button))
+        #expect(creations == 1)
+        menu.close()
+        #expect(NSApp.sendAction(NSSelectorFromString("togglePanel:"), to: menu, from: button))
+        #expect(creations == 1)
+    }
+
     @Test func glassAndControlsFillTheSameBoundsWhileTheMenuGrowsAndShrinks() throws {
         guard #available(macOS 26.0, *) else { return }
         _ = NSApplication.shared

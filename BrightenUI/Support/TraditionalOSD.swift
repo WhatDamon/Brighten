@@ -8,8 +8,10 @@ import OSLog
 
 /// These Objective-C selectors and argument widths match the system helper.
 /// This is the legacy OSD service, not Control Center's modern banner service.
+/// Keep the protocol module-visible: private Objective-C protocol existential
+/// metadata can resolve to nil when this cast runs from the dynamic framework.
 @objc(OSDUIHelperProtocol)
-private protocol OSDUIHelperProtocol {
+protocol OSDUIHelperProtocol: NSObjectProtocol {
     @objc(showImage:onDisplayID:priority:msecUntilFade:filledChiclets:totalChiclets:locked:)
     func showImage(_ image: Int64, onDisplayID displayID: UInt32, priority: UInt32,
                    msecUntilFade: UInt32, filledChiclets: UInt32, totalChiclets: UInt32, locked: Bool)
@@ -27,7 +29,14 @@ protocol TraditionalOSDDisplaying: AnyObject {
 final class TraditionalOSD: TraditionalOSDDisplaying {
     private var connection: NSXPCConnection?
     private var onFailure: (@MainActor @Sendable () -> Void)?
+    private let makeConnection: @MainActor () -> NSXPCConnection
     private let logger = Logger(subsystem: "org.damon233.brighten", category: "TraditionalOSD")
+
+    init(makeConnection: @escaping @MainActor () -> NSXPCConnection = {
+        NSXPCConnection(machServiceName: "com.apple.OSDUIHelper", options: [])
+    }) {
+        self.makeConnection = makeConnection
+    }
 
     isolated deinit { reset() }
 
@@ -49,7 +58,7 @@ final class TraditionalOSD: TraditionalOSDDisplaying {
 
     private func connect() -> NSXPCConnection {
         if let connection { return connection }
-        let connection = NSXPCConnection(machServiceName: "com.apple.OSDUIHelper", options: [])
+        let connection = makeConnection()
         connection.remoteObjectInterface = NSXPCInterface(with: OSDUIHelperProtocol.self)
         connection.interruptionHandler = { [weak self, weak connection] in
             Task { @MainActor in
@@ -69,14 +78,15 @@ final class TraditionalOSD: TraditionalOSDDisplaying {
     }
 
     private func proxy(_ connection: NSXPCConnection) -> (any OSDUIHelperProtocol)? {
-        connection.remoteObjectProxyWithErrorHandler { [weak self, weak connection] error in
+        let rawProxy = connection.remoteObjectProxyWithErrorHandler { [weak self, weak connection] error in
             let message = error.localizedDescription
             Task { @MainActor in
                 guard let self, let connection else { return }
                 self.logger.error("Traditional OSD XPC error: \(message, privacy: .public)")
                 self.fail(connection)
             }
-        } as? any OSDUIHelperProtocol
+        }
+        return rawProxy as? any OSDUIHelperProtocol
     }
 
     private func fail(_ failedConnection: NSXPCConnection) {

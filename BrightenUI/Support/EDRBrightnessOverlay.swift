@@ -48,7 +48,7 @@ final class EDRBrightnessOverlay {
     }
 
     private var surfaces: [UInt32: Surface] = [:]
-    private let device = MTLCreateSystemDefaultDevice()
+    private lazy var device = MTLCreateSystemDefaultDevice()
     private lazy var commandQueue = device?.makeCommandQueue()
     var ownedDisplayIDs: Set<UInt32> { Set(surfaces.keys) }
 

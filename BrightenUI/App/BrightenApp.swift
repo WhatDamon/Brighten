@@ -83,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let presentation = MenuBarPopoverState()
         menuBar = MenuBarController(presentation: presentation, synchronize: { [weak brightness] in
             await brightness?.synchronizeReadings()
-        }) {
+        }) { [weak self, displays, brightness, input] in
             BrightnessMenu(onOpenSettings: { [weak self] in self?.presentSettings() })
                 .environment(displays)
                 .environment(brightness)
