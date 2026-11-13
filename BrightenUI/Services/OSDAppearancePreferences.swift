@@ -26,10 +26,18 @@ final class OSDAppearancePreferences {
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard,
-         supportsLiquidGlass: Bool = OSDAppearancePreferences.systemSupportsLiquidGlass) {
+         supportsLiquidGlass: Bool? = nil,
+         operatingSystemVersion: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) {
         self.defaults = defaults
+        let supportsLiquidGlass = supportsLiquidGlass ?? (operatingSystemVersion.majorVersion >= 26)
         self.supportsLiquidGlass = supportsLiquidGlass
-        let saved = defaults.string(forKey: Self.key).flatMap(OSDAppearance.init(rawValue:)) ?? .system
+        let usesModernDefault = operatingSystemVersion.majorVersion > 27
+            || (operatingSystemVersion.majorVersion == 27 && operatingSystemVersion.minorVersion >= 2)
+        let defaultAppearance: OSDAppearance = supportsLiquidGlass
+            ? (usesModernDefault ? .system : .tahoe) : .traditional
+        // Resolve the default each launch without persisting it, so an OS
+        // upgrade can change it while explicit saved selections stay intact.
+        let saved = defaults.string(forKey: Self.key).flatMap(OSDAppearance.init(rawValue:)) ?? defaultAppearance
         // Keep the saved preference intact when this OS cannot render it.
         selection = saved.requiresLiquidGlass && !supportsLiquidGlass ? .traditional : saved
     }

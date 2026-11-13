@@ -345,7 +345,8 @@ private final class OSDFixture {
 
     init(supportsLiquidGlass: Bool = true) throws {
         defaults = try #require(UserDefaults(suiteName: suite))
-        preferences = OSDAppearancePreferences(defaults: defaults, supportsLiquidGlass: supportsLiquidGlass)
+        preferences = OSDAppearancePreferences(defaults: defaults, supportsLiquidGlass: supportsLiquidGlass,
+            operatingSystemVersion: .init(majorVersion: 27, minorVersion: 2, patchVersion: 0))
         controller = OSDStyleController(preferences: preferences, modern: modern, tahoe: tahoe, glass: glass, legacy: legacy, traditional: traditional,
                                         now: { [clock] in clock.value },
                                         modifierFlags: { [clock] in clock.modifierFlags })
