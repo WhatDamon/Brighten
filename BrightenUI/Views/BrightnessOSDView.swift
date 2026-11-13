@@ -39,7 +39,7 @@ struct BrightnessOSDView: View {
                     in: 0...presentation.maximum,
                     onEditingChanged: onEditingChange
                 ) {
-                    Text("显示器亮度")
+                    Text(L10n.text("Display brightness"))
                 }
                 .labelsHidden()
                 .controlSize(.small)
@@ -69,7 +69,7 @@ struct BrightnessOSDView: View {
         .scaleEffect(presentation.isVisible || reduceMotion ? 1 : 0.9, anchor: .top)
         .animation(reduceMotion ? nil : OSDMotion.hover, value: isInteractive)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("显示器亮度")
+        .accessibilityLabel(L10n.text("Display brightness"))
         .accessibilityValue("\(Int((presentation.level * 100).rounded()))%")
     }
 }

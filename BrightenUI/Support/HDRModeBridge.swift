@@ -62,18 +62,18 @@ final class HDRModeBridge {
 
     func capability(for id: UInt32, isBuiltin: Bool) -> DisplayHDRCapability {
         guard uuidProvider(id) != nil, let potential = potentialProvider(id) else {
-            return .init(canBoost: false, requiresModeSwitch: false, reason: "The display is no longer available.")
+            return .init(canBoost: false, requiresModeSwitch: false, reason: L10n.text("The display is no longer available."))
         }
         if isBuiltin {
             guard builtinProvider(id),
                   DisplayEffectsPolicy.hdrReady(preference: true, potential: potential) else {
-                return .init(canBoost: false, requiresModeSwitch: false, reason: "This built-in display has no EDR headroom.")
+                return .init(canBoost: false, requiresModeSwitch: false, reason: L10n.text("This built-in display has no EDR headroom."))
             }
             return .init(canBoost: true, requiresModeSwitch: false, reason: nil)
         }
         guard !builtinProvider(id), let display = mpDisplay(for: id), supportsHDR(display),
               let preference = preference(display) else {
-            return .init(canBoost: false, requiresModeSwitch: false, reason: "HDR mode control is unavailable for this display.")
+            return .init(canBoost: false, requiresModeSwitch: false, reason: L10n.text("HDR mode control is unavailable for this display."))
         }
         return .init(canBoost: true, requiresModeSwitch: !preference, reason: nil)
     }
@@ -81,16 +81,16 @@ final class HDRModeBridge {
     func enable(for id: UInt32, isBuiltin: Bool) async throws {
         try Task.checkCancellation()
         let support = capability(for: id, isBuiltin: isBuiltin)
-        guard support.canBoost else { throw DisplayEffectsError.unavailable(support.reason ?? "HDR is unavailable.") }
+        guard support.canBoost else { throw DisplayEffectsError.unavailable(support.reason ?? L10n.text("HDR is unavailable.")) }
         guard let uuid = uuidProvider(id) else { throw DisplayEffectsError.displayChanged }
         if isBuiltin { return }
         guard let display = mpDisplay(for: id), let original = preference(display) else {
-            throw DisplayEffectsError.unavailable("The HDR preference cannot be read.")
+            throw DisplayEffectsError.unavailable(L10n.text("The HDR preference cannot be read."))
         }
         if let owned = changes[id] {
             guard owned.uuid == uuid, original else {
                 changes.removeValue(forKey: id)
-                throw DisplayEffectsError.ownershipConflict("Another writer changed the HDR preference.")
+                throw DisplayEffectsError.ownershipConflict(L10n.text("Another writer changed the HDR preference."))
             }
         }
         let token = UUID()
@@ -122,17 +122,17 @@ final class HDRModeBridge {
                 guard uuidProvider(id) == uuid else { throw DisplayEffectsError.displayChanged }
                 guard requests[id] == token else { throw CancellationError() }
                 guard let live = mpDisplay(for: id), let active = preference(live) else {
-                    throw DisplayEffectsError.unavailable("The HDR preference could not be read during activation.")
+                    throw DisplayEffectsError.unavailable(L10n.text("The HDR preference could not be read during activation."))
                 }
                 if active { observedHDR = true }
-                else if observedHDR { throw DisplayEffectsError.ownershipConflict("The HDR preference changed during activation.") }
+                else if observedHDR { throw DisplayEffectsError.ownershipConflict(L10n.text("The HDR preference changed during activation.")) }
                 // HDR link readiness does not depend on another EDR rendering
                 // context already having activated current headroom.
                 if active, let potential = potentialProvider(id),
                    DisplayEffectsPolicy.hdrReady(preference: true, potential: potential) { return }
                 try await Task.sleep(for: .milliseconds(50))
             }
-            throw DisplayEffectsError.unavailable("HDR mode did not provide brightness headroom within two seconds.")
+            throw DisplayEffectsError.unavailable(L10n.text("HDR mode did not provide brightness headroom within two seconds."))
         } catch {
             // Mode switching itself can replace gamma. Only the controller can
             // authorize rollback after validating its SDR/HDR calibration chain.
@@ -162,7 +162,7 @@ final class HDRModeBridge {
     func restore(for id: UInt32) throws {
         guard let owned = try requestRestoration(for: id) else { return }
         if try restorationConfirmed(for: id, owned: owned) { return }
-        throw DisplayEffectsError.unavailable("HDR restoration was requested but the original preference is not yet confirmed.")
+        throw DisplayEffectsError.unavailable(L10n.text("HDR restoration was requested but the original preference is not yet confirmed."))
     }
 
     /// Interactive disable waits for independent state to confirm restoration.
@@ -181,7 +181,7 @@ final class HDRModeBridge {
             if try restorationConfirmed(for: id, owned: owned) { return }
             try await Task.sleep(for: .milliseconds(50))
         }
-        throw DisplayEffectsError.unavailable("HDR restoration did not confirm the original preference within two seconds.")
+        throw DisplayEffectsError.unavailable(L10n.text("HDR restoration did not confirm the original preference within two seconds."))
     }
 
     private func requestRestoration(for id: UInt32) throws -> Change? {
@@ -192,7 +192,7 @@ final class HDRModeBridge {
             throw DisplayEffectsError.displayChanged
         }
         guard let display = mpDisplay(for: id), let current = preference(display) else {
-            throw DisplayEffectsError.unavailable("The owned HDR preference cannot be read for restoration.")
+            throw DisplayEffectsError.unavailable(L10n.text("The owned HDR preference cannot be read for restoration."))
         }
         // An external change that already restored the baseline needs no write.
         if current == owned.original {
@@ -209,7 +209,7 @@ final class HDRModeBridge {
             throw DisplayEffectsError.displayChanged
         }
         guard let display = mpDisplay(for: id), let current = preference(display) else {
-            throw DisplayEffectsError.unavailable("The HDR preference cannot be verified after restoration.")
+            throw DisplayEffectsError.unavailable(L10n.text("The HDR preference cannot be verified after restoration."))
         }
         guard current == owned.original else { return false }
         changes.removeValue(forKey: id)
@@ -234,7 +234,7 @@ final class HDRModeBridge {
     private func setPreference(_ value: Bool, display: NSObject, id: UInt32, uuid: String) throws {
         let selector = NSSelectorFromString("setPreferHDRModes:")
         guard uuidProvider(id) == uuid else { throw DisplayEffectsError.displayChanged }
-        guard display.responds(to: selector) else { throw DisplayEffectsError.unavailable("The HDR mode setter is unavailable.") }
+        guard display.responds(to: selector) else { throw DisplayEffectsError.unavailable(L10n.text("The HDR mode setter is unavailable.")) }
         typealias Setter = @convention(c) (NSObject, Selector, Bool) -> Void
         unsafeBitCast(display.method(for: selector), to: Setter.self)(display, selector, value)
     }

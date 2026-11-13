@@ -1,3 +1,4 @@
+import BrightenCore
 import SwiftUI
 
 struct GeneralSettingsView: View {
@@ -11,30 +12,30 @@ struct GeneralSettingsView: View {
                     get: { input.keys.isEnabled }, set: { input.keys.isEnabled = $0 }
                 )) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("F1/F2 调节鼠标所在屏幕")
-                        Text("按住 Option–Shift 可精细调节。")
+                        Text(L10n.text("Use F1/F2 for the display under the pointer"))
+                        Text(L10n.text("Hold Option–Shift for fine adjustments."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                .accessibilityLabel("F1/F2 调节鼠标所在屏幕")
+                .accessibilityLabel(L10n.text("Use F1/F2 for the display under the pointer"))
                 BrightnessKeyboardPermission()
-                Toggle("显示菜单栏图标", isOn: $showMenuBarIcon)
+                Toggle(L10n.text("Show menu bar icon"), isOn: $showMenuBarIcon)
                 if !showMenuBarIcon {
-                    Text("重新打开 Brighten 即可进入设置。")
+                    Text(L10n.text("Reopen Brighten to access settings."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 AutomaticBrightnessToggle()
             }
 
             Section {
-                Picker("OSD 样式", selection: .constant("system")) {
-                    Text("系统风格").tag("system")
+                Picker(L10n.text("OSD style"), selection: .constant("system")) {
+                    Text(L10n.text("System style")).tag("system")
                 }
                 .disabled(true)
-                Toggle("登录时启动 Brighten", isOn: .constant(false))
+                Toggle(L10n.text("Launch Brighten at login"), isOn: .constant(false))
                     .disabled(true)
             } footer: {
-                Text("样式切换与开机自启尚未提供，以上两项暂为占位。")
+                Text(L10n.text("OSD styles and launch at login are not available yet. These controls are placeholders."))
             }
         }
         .formStyle(.grouped)

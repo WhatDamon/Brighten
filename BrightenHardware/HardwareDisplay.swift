@@ -4,7 +4,9 @@ import Foundation
 public enum HardwareBackend: String, Sendable {
     case ddc = "DDC/CI"
     case apple = "macOS"
-    case unavailable = "不可用"
+    case unavailable = "Unavailable"
+
+    public var localizedName: String { self == .unavailable ? L10n.text("Unavailable") : rawValue }
 }
 
 public struct HardwareDisplay: Identifiable, Sendable {
@@ -41,9 +43,9 @@ enum HardwareError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unavailable: "这块显示器没有可用的亮度控制通道。"
-        case .disconnected: "显示器已断开连接。"
-        case .displayChanged: "显示器连接已变化，请重新读取亮度。"
+        case .unavailable: L10n.text("No brightness control channel is available for this display.")
+        case .disconnected: L10n.text("The display has been disconnected.")
+        case .displayChanged: L10n.text("The display connection has changed. Read the brightness again.")
         }
     }
 }

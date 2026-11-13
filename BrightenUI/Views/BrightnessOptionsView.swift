@@ -17,14 +17,14 @@ struct BrightnessOptionsView: View {
                 }
             )) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(state.hardware.canControl ? "额外压暗" : "软件亮度")
+                    Text(state.hardware.canControl ? L10n.text("Extra dimming") : L10n.text("Software brightness"))
                     Text(state.hardware.canControl
-                         ? "在低亮度下进一步压暗，下次调节时生效。"
-                         : "通过软件压暗画面，不改变显示器背光。")
+                         ? L10n.text("Dim further at low brightness. Applies on the next adjustment.")
+                         : L10n.text("Dim the image using software without changing the display backlight."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .accessibilityLabel(state.hardware.canControl ? "额外压暗" : "软件亮度")
+            .accessibilityLabel(state.hardware.canControl ? L10n.text("Extra dimming") : L10n.text("Software brightness"))
             .disabled(brightness.isLoading || state.isChangingMode || state.hdrBoostEnabled
                       || state.externalHDRActive || state.needsHDRRecovery)
         }
@@ -35,29 +35,29 @@ struct BrightnessOptionsView: View {
                 set: { brightness.setHDRBoost($0, for: displayID) }
             )) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("额外亮度")
-                    Text("允许亮度超过 100%；每次启动默认关闭。")
+                    Text(L10n.text("Extra brightness"))
+                    Text(L10n.text("Allow brightness above 100%. Off at every launch."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .accessibilityLabel("额外亮度")
+            .accessibilityLabel(L10n.text("Extra brightness"))
             .disabled(brightness.isLoading || state.isChangingMode || state.needsHDRRecovery
                       || (!state.hdrBoostEnabled && (state.hdrFailureReason != nil || !state.hdrCapability.canBoost)))
         }
 
         if state.isChangingMode {
-            ProgressView("正在更新显示设置…").controlSize(.small)
+            ProgressView(L10n.text("Updating display settings…")).controlSize(.small)
         } else if state.needsHDRRecovery {
-            Text("显示设置需要恢复，亮度调节已暂停。")
+            Text(L10n.text("Display settings need to be restored. Brightness control is paused."))
                 .font(.caption).foregroundStyle(.secondary)
-            Button("恢复显示设置") { brightness.setHDRBoost(false, for: displayID) }
+            Button(L10n.text("Restore display settings")) { brightness.setHDRBoost(false, for: displayID) }
                 .disabled(brightness.isLoading)
         } else if state.error != nil {
             HStack {
-                Text("暂时无法调整亮度。")
+                Text(L10n.text("Brightness cannot be adjusted right now."))
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("重试") { Task { await brightness.refresh() } }
+                Button(L10n.text("Retry")) { Task { await brightness.refresh() } }
                     .disabled(brightness.isLoading)
             }
         }

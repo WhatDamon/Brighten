@@ -1,3 +1,4 @@
+import BrightenCore
 import BrightenHardware
 import Foundation
 
@@ -8,7 +9,7 @@ struct BrightenDDCProbe {
         let displays = await hardware.scan()
         for display in displays {
             let value = display.reading.map { "\($0.current)/\($0.maximum)" } ?? "—"
-            print("\(display.id) \(display.name) [\(display.backend.rawValue)] \(value) \(display.error ?? "")")
+            print("\(display.id) \(display.name) [\(display.backend.localizedName)] \(value) \(display.error ?? "")")
         }
         let arguments = CommandLine.arguments
         guard arguments.count > 1 else { return }
@@ -42,8 +43,8 @@ private enum ProbeError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidArguments: "Usage: BrightenDDCProbe [--verify-write <DDC display ID>]"
-        case .readbackMismatch: "Hardware readback did not match the requested brightness."
+        case .invalidArguments: L10n.text("Usage: BrightenDDCProbe [--verify-write <DDC display ID>]")
+        case .readbackMismatch: L10n.text("Hardware readback did not match the requested brightness.")
         }
     }
 }

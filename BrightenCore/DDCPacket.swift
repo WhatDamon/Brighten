@@ -13,17 +13,17 @@ public enum DDCError: Error, Equatable, Sendable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidReply, .checksumMismatch, .unexpectedVCP:
-            "显示器没有返回有效的亮度数据，请检查 DDC/CI 设置和连接链路。"
+            L10n.text("The display returned invalid brightness data. Check its DDC/CI settings and connection.")
         case .unsupportedVCP:
-            "显示器不支持通过 DDC/CI 调节亮度。"
+            L10n.text("The display does not support brightness control over DDC/CI.")
         case .invalidRange:
-            "显示器返回的亮度范围无效。"
+            L10n.text("The display returned an invalid brightness range.")
         case .invalidLevel:
-            "亮度值无效。"
+            L10n.text("The brightness value is invalid.")
         case .transportFailure(let status):
-            "DDC/CI 通信失败（\(String(UInt32(bitPattern: status), radix: 16))）。"
+            L10n.text("DDC/CI communication failed (%@).", String(UInt32(bitPattern: status), radix: 16))
         case .verificationFailed(let expected, let actual):
-            "亮度写入未生效：请求 \(expected)，实际 \(actual)。"
+            L10n.text("Brightness verification failed: requested %u, actual %u.", UInt32(expected), UInt32(actual))
         }
     }
 }

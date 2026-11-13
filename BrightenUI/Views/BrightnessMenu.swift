@@ -1,4 +1,5 @@
 import AppKit
+import BrightenCore
 import SwiftUI
 
 struct BrightnessMenu: View {
@@ -21,11 +22,11 @@ struct BrightnessMenu: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 14) {
             if brightness.isLoading {
-                ProgressView("正在读取亮度…").controlSize(.small)
+                ProgressView(L10n.text("Reading brightness…")).controlSize(.small)
             } else if displays.options.isEmpty {
-                Text("未找到显示器。")
+                Text(L10n.text("No displays found."))
                     .foregroundStyle(.secondary)
-                Button("重试") { Task { await brightness.refresh() } }
+                Button(L10n.text("Retry")) { Task { await brightness.refresh() } }
             }
             ForEach(displays.options) { display in
                 if let state = brightness.devices[display.id] {
@@ -40,28 +41,28 @@ struct BrightnessMenu: View {
                             BrightnessSliderRow(displayID: display.id, state: state)
                         }
                         if state.isChangingMode {
-                            ProgressView("正在更新显示设置…").controlSize(.small)
+                            ProgressView(L10n.text("Updating display settings…")).controlSize(.small)
                         } else if state.needsHDRRecovery {
-                            Text("亮度调节已暂停。")
+                            Text(L10n.text("Brightness control is paused."))
                                 .font(.caption).foregroundStyle(.secondary)
-                            Button("恢复显示设置") { brightness.setHDRBoost(false, for: display.id) }
+                            Button(L10n.text("Restore display settings")) { brightness.setHDRBoost(false, for: display.id) }
                                 .disabled(brightness.isLoading)
                         } else if state.error != nil {
                             HStack {
-                                Text("暂时无法调整亮度。")
+                                Text(L10n.text("Brightness cannot be adjusted right now."))
                                     .font(.caption).foregroundStyle(.secondary)
                                 Spacer()
-                                Button("重试") { Task { await brightness.refresh() } }
+                                Button(L10n.text("Retry")) { Task { await brightness.refresh() } }
                                     .disabled(brightness.isLoading)
                             }
                         } else if !state.canControl {
-                            Text("此屏幕暂不支持亮度调节。")
+                            Text(L10n.text("Brightness control is not available for this screen."))
                                 .font(.caption).foregroundStyle(.secondary)
                             if state.hardware.uuid != nil {
-                                Button("启用软件亮度…", action: onOpenSettings)
+                                Button(L10n.text("Enable software brightness…"), action: onOpenSettings)
                             }
                         } else if !state.hardware.canControl || state.externalHDRActive {
-                            Text("软件亮度")
+                            Text(L10n.text("Software brightness"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -72,10 +73,10 @@ struct BrightnessMenu: View {
             BrightnessKeyboardPermission()
             AutomaticBrightnessToggle()
             HStack {
-                Button("设置…", action: onOpenSettings)
+                Button(L10n.text("Settings…"), action: onOpenSettings)
                     .keyboardShortcut(",")
                 Spacer()
-                Button("退出") { NSApp.terminate(nil) }
+                Button(L10n.text("Quit")) { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
             }
         }

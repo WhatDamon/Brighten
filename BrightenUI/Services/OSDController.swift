@@ -138,7 +138,7 @@ final class OSDController {
             backing: .buffered,
             defer: false
         )
-        panel.title = "亮度提示"
+        panel.title = L10n.text("Brightness indicator")
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false

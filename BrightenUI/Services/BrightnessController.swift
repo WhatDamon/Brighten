@@ -93,7 +93,7 @@ final class BrightnessController {
                 externalHDRActive: !device.isBuiltin && hdrMode == true,
                 needsHDRRecovery: !restorationErrors.isEmpty || (!device.isBuiltin && hdrMode == nil),
                 error: restorationErrors.first ?? (!device.isBuiltin && hdrMode == nil
-                    ? "无法确认显示器的 HDR 模式，亮度写入已暂停。" : device.canControl ? device.error : nil)
+                    ? L10n.text("The display HDR mode could not be confirmed. Brightness writes are paused.") : device.canControl ? device.error : nil)
             ))
         })
         isLoading = false
@@ -360,7 +360,7 @@ final class BrightnessController {
                 // A partial mode failure leaves no safe assumption about the
                 // active link. Explicit restoration must succeed before DDC resumes.
                 self.devices[id]?.needsHDRRecovery = true
-                if enabled { self.devices[id]?.hdrFailureReason = "HDR 激活未通过验证。恢复显示模式后，可重新读取并检测。" }
+                if enabled { self.devices[id]?.hdrFailureReason = L10n.text("HDR activation could not be verified. Restore display settings, then read the brightness again.") }
                 self.devices[id]?.error = error.localizedDescription
             }
         }

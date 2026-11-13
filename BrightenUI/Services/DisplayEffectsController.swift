@@ -13,10 +13,10 @@ enum DisplayEffectsError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidInput: "The display effect contains an invalid value or overlapping layers."
-        case .displayChanged: "The display disconnected or its identity changed; stale effects were discarded."
+        case .invalidInput: L10n.text("The display effect contains an invalid value or overlapping layers.")
+        case .displayChanged: L10n.text("The display disconnected or its identity changed; stale effects were discarded.")
         case .unavailable(let reason), .ownershipConflict(let reason): reason
-        case .coreGraphics(let operation, let code): "\(operation) failed (CoreGraphics \(code))."
+        case .coreGraphics(let operation, let code): L10n.text("%@ failed (CoreGraphics %d).", operation, code)
         }
     }
 }
@@ -111,7 +111,7 @@ final class DisplayEffectsController {
                 throw DisplayEffectsError.displayChanged
             }
             guard !existing.conflict, existing.hdrNeutral != nil, mode else {
-                throw DisplayEffectsError.ownershipConflict("An earlier HDR calibration transition requires recovery before another enable.")
+                throw DisplayEffectsError.ownershipConflict(L10n.text("An earlier HDR calibration transition requires recovery before another enable."))
             }
             try await hdr.enable(for: displayID, isBuiltin: false)
             return
@@ -183,7 +183,7 @@ final class DisplayEffectsController {
         var failures: [String] = []
         for id in ids.sorted() {
             do { try restore(displayID: id) }
-            catch { failures.append("Display \(id): \(error.localizedDescription)") }
+            catch { failures.append(L10n.text("Display %u: %@", id, error.localizedDescription)) }
         }
         return failures
     }
@@ -193,7 +193,7 @@ final class DisplayEffectsController {
         var failures: [String] = []
         for id in ids.sorted() {
             do { try await disableHDR(for: id) }
-            catch { failures.append("显示器 \(id)：\(error.localizedDescription)") }
+            catch { failures.append(L10n.text("Display %u: %@", id, error.localizedDescription)) }
         }
         return failures
     }
@@ -204,7 +204,7 @@ final class DisplayEffectsController {
             hdrCalibrations.removeValue(forKey: id)
             throw DisplayEffectsError.displayChanged
         }
-        guard hdr.mode(for: id) == true else { throw DisplayEffectsError.unavailable("HDR mode is not confirmed while capturing its calibration.") }
+        guard hdr.mode(for: id) == true else { throw DisplayEffectsError.unavailable(L10n.text("HDR mode is not confirmed while capturing its calibration.")) }
         let neutral = try readTable(for: id)
         guard DisplayEffectsIdentity.uuid(for: id) == uuid, hdrCalibrations[id]?.token == token else {
             throw DisplayEffectsError.displayChanged
@@ -219,7 +219,7 @@ final class DisplayEffectsController {
             throw DisplayEffectsError.displayChanged
         }
         guard !owned.conflict else {
-            throw DisplayEffectsError.ownershipConflict("Another writer changed calibration during HDR; automatic mode and profile restoration were withheld.")
+            throw DisplayEffectsError.ownershipConflict(L10n.text("Another writer changed calibration during HDR; automatic mode and profile restoration were withheld."))
         }
         let live = try readTable(for: id)
         if hdr.mode(for: id) == false, live.isApproximatelyEqual(to: owned.sdrBaseline) {
@@ -227,12 +227,12 @@ final class DisplayEffectsController {
             return
         }
         guard let chain = owned.chain else {
-            throw DisplayEffectsError.unavailable("The original SDR profile was saved, but the HDR calibration transition could not be observed safely.")
+            throw DisplayEffectsError.unavailable(L10n.text("The original SDR profile was saved, but the HDR calibration transition could not be observed safely."))
         }
         let software = gamma[id].flatMap { $0.uuid == owned.uuid ? $0.applied : nil }
         guard chain.ownsBeforeModeReset(current: live, softwareOutput: software) else {
             hdrCalibrations[id]?.conflict = true
-            throw DisplayEffectsError.ownershipConflict("Another writer changed calibration during HDR; its live profile and mode were preserved.")
+            throw DisplayEffectsError.ownershipConflict(L10n.text("Another writer changed calibration during HDR; its live profile and mode were preserved."))
         }
     }
 
@@ -244,7 +244,7 @@ final class DisplayEffectsController {
         }
         guard let neutral = owned.hdrNeutral, try readTable(for: id).isApproximatelyEqual(to: neutral) else {
             hdrCalibrations[id]?.conflict = true
-            throw DisplayEffectsError.ownershipConflict("The HDR neutral calibration changed before mode restoration; its live profile was preserved.")
+            throw DisplayEffectsError.ownershipConflict(L10n.text("The HDR neutral calibration changed before mode restoration; its live profile was preserved."))
         }
         hdrCalibrations[id]?.resetPrepared = true
     }
@@ -256,10 +256,10 @@ final class DisplayEffectsController {
             throw DisplayEffectsError.displayChanged
         }
         guard !owned.conflict, owned.resetPrepared, let chain = owned.chain else {
-            throw DisplayEffectsError.ownershipConflict("The SDR calibration ownership chain could not be verified.")
+            throw DisplayEffectsError.ownershipConflict(L10n.text("The SDR calibration ownership chain could not be verified."))
         }
         guard hdr.mode(for: id) == false else {
-            throw DisplayEffectsError.unavailable("The original SDR calibration is waiting for verified HDR mode restoration.")
+            throw DisplayEffectsError.unavailable(L10n.text("The original SDR calibration is waiting for verified HDR mode restoration."))
         }
         let live = try readTable(for: id)
         // The OS may already have restored the original profile itself.
@@ -269,7 +269,7 @@ final class DisplayEffectsController {
         }
         guard let baseline = chain.restorationTable(displayUUID: DisplayEffectsIdentity.uuid(for: id), hdrMode: hdr.mode(for: id), current: live) else {
             hdrCalibrations[id]?.conflict = true
-            throw DisplayEffectsError.ownershipConflict("Calibration changed after the HDR mode reset; the saved SDR profile was not written over the live table.")
+            throw DisplayEffectsError.ownershipConflict(L10n.text("Calibration changed after the HDR mode reset; the saved SDR profile was not written over the live table."))
         }
         try writeTable(baseline, for: id, uuid: owned.uuid)
         hdrCalibrations.removeValue(forKey: id)
@@ -286,7 +286,7 @@ final class DisplayEffectsController {
         if let existing = gamma[id] {
             guard live.isApproximatelyEqual(to: existing.applied) else {
                 gamma.removeValue(forKey: id)
-                throw DisplayEffectsError.ownershipConflict("Another writer replaced the gamma table; its calibration was preserved.")
+                throw DisplayEffectsError.ownershipConflict(L10n.text("Another writer replaced the gamma table; its calibration was preserved."))
             }
             owned = existing
         } else {
@@ -307,10 +307,10 @@ final class DisplayEffectsController {
                 owned.applied = readback
                 gamma[id] = owned
                 try restoreGamma(for: id)
-                throw DisplayEffectsError.unavailable("This display clipped HDR gamma values; its original calibration was restored.")
+                throw DisplayEffectsError.unavailable(L10n.text("This display clipped HDR gamma values; its original calibration was restored."))
             }
             gamma.removeValue(forKey: id)
-            throw DisplayEffectsError.ownershipConflict("The gamma table changed after the write; restoration was withheld to preserve the live calibration.")
+            throw DisplayEffectsError.ownershipConflict(L10n.text("The gamma table changed after the write; restoration was withheld to preserve the live calibration."))
         }
     }
 
@@ -323,7 +323,7 @@ final class DisplayEffectsController {
         let live = try readTable(for: id)
         guard live.isApproximatelyEqual(to: owned.applied) else {
             gamma.removeValue(forKey: id)
-            throw DisplayEffectsError.ownershipConflict("Another writer replaced the gamma table; its calibration was preserved.")
+            throw DisplayEffectsError.ownershipConflict(L10n.text("Another writer replaced the gamma table; its calibration was preserved."))
         }
         try writeTable(owned.baseline, for: id, uuid: owned.uuid)
         gamma.removeValue(forKey: id)
@@ -331,14 +331,14 @@ final class DisplayEffectsController {
 
     private func readTable(for id: UInt32) throws -> DisplayTransferTable {
         let capacity = CGDisplayGammaTableCapacity(id)
-        guard capacity > 0, capacity <= 65_536 else { throw DisplayEffectsError.unavailable("The display gamma table is unavailable.") }
+        guard capacity > 0, capacity <= 65_536 else { throw DisplayEffectsError.unavailable(L10n.text("The display gamma table is unavailable.")) }
         var red = [CGGammaValue](repeating: 0, count: Int(capacity))
         var green = red
         var blue = red
         var count: UInt32 = 0
         let result = CGGetDisplayTransferByTable(id, capacity, &red, &green, &blue, &count)
-        guard result == .success else { throw DisplayEffectsError.coreGraphics("Reading the gamma table", result.rawValue) }
-        guard count > 0, count <= capacity else { throw DisplayEffectsError.unavailable("The display returned an invalid gamma table size.") }
+        guard result == .success else { throw DisplayEffectsError.coreGraphics(L10n.text("Reading the gamma table"), result.rawValue) }
+        guard count > 0, count <= capacity else { throw DisplayEffectsError.unavailable(L10n.text("The display returned an invalid gamma table size.")) }
         return try DisplayTransferTable(red: Array(red.prefix(Int(count))), green: Array(green.prefix(Int(count))), blue: Array(blue.prefix(Int(count))))
     }
 
@@ -351,7 +351,7 @@ final class DisplayEffectsController {
                 }
             }
         }
-        guard result == .success else { throw DisplayEffectsError.coreGraphics("Writing the gamma table", result.rawValue) }
+        guard result == .success else { throw DisplayEffectsError.coreGraphics(L10n.text("Writing the gamma table"), result.rawValue) }
     }
 
     private func applyShade(_ opacity: Double, for id: UInt32) throws {

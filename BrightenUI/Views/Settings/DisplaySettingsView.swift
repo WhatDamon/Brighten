@@ -1,3 +1,4 @@
+import BrightenCore
 import SwiftUI
 
 struct DisplaySettingsView: View {
@@ -12,11 +13,11 @@ struct DisplaySettingsView: View {
     var body: some View {
         Form {
             if brightness.isLoading {
-                ProgressView("正在读取显示器…")
+                ProgressView(L10n.text("Reading displays…"))
             } else if let display = selectedDisplay {
                 Section {
                     if displays.options.count > 1 {
-                        Picker("显示器", selection: Binding(
+                        Picker(L10n.text("Displays"), selection: Binding(
                             get: { selectedDisplay?.id ?? display.id },
                             set: { selectedID = $0 }
                         )) {
@@ -33,18 +34,18 @@ struct DisplaySettingsView: View {
                         BrightnessOptionsView(displayID: display.id, state: state)
                             .id(display.id)
                         if !hasOptions(state), state.error == nil, !state.isChangingMode, !state.needsHDRRecovery {
-                            Text(state.canControl ? "此显示器使用系统亮度，无需额外设置。" : "此显示器暂不支持亮度调节。")
+                            Text(state.canControl ? L10n.text("This display uses system brightness and needs no additional settings.") : L10n.text("Brightness control is not available for this display."))
                                 .foregroundStyle(.secondary)
                         }
                     } footer: {
-                        Text("这些设置仅用于当前选择的显示器。亮度可通过键盘或菜单栏调整。")
+                        Text(L10n.text("These settings apply only to the selected display. Adjust brightness with the keyboard or menu bar."))
                     }
                 } else {
-                    Text("显示器连接正在更新…").foregroundStyle(.secondary)
+                    Text(L10n.text("Updating the display connection…")).foregroundStyle(.secondary)
                 }
             } else {
-                ContentUnavailableView("未找到显示器", systemImage: "display",
-                                       description: Text("连接显示器后，可在这里调整它的设置。"))
+                ContentUnavailableView(L10n.text("No displays found"), systemImage: "display",
+                                       description: Text(L10n.text("Connect a display to adjust its settings here.")))
             }
         }
         .formStyle(.grouped)

@@ -60,7 +60,7 @@ final class EDRBrightnessOverlay {
               let screen = DisplayEffectsIdentity.screen(for: id),
               DisplayEffectsPolicy.hdrReady(preference: true, potential: Double(screen.maximumPotentialExtendedDynamicRangeColorComponentValue)) else {
             remove(for: id)
-            throw DisplayEffectsError.unavailable("The EDR overlay requires a supported built-in display.")
+            throw DisplayEffectsError.unavailable(L10n.text("The EDR overlay requires a supported built-in display."))
         }
         if let existing = surfaces[id], existing.uuid != uuid {
             remove(for: id)
@@ -69,14 +69,14 @@ final class EDRBrightnessOverlay {
         if surfaces[id] == nil {
             try makeSurface(for: id, uuid: uuid, screen: screen, factor: factor)
         }
-        guard let surface = surfaces[id] else { throw DisplayEffectsError.unavailable("The EDR surface could not be created.") }
+        guard let surface = surfaces[id] else { throw DisplayEffectsError.unavailable(L10n.text("The EDR surface could not be created.")) }
         if factor == 1 {
             surface.warmupStartedAt = nil
             surface.hasActiveHeadroom = false
             surface.activationFailed = false
         } else {
             guard !surface.activationFailed else {
-                throw DisplayEffectsError.unavailable("The display did not provide EDR headroom within two seconds.")
+                throw DisplayEffectsError.unavailable(L10n.text("The display did not provide EDR headroom within two seconds."))
             }
             if surface.factor == 1 {
                 surface.warmupStartedAt = Date()
@@ -96,7 +96,7 @@ final class EDRBrightnessOverlay {
 
     private func makeSurface(for id: UInt32, uuid: String, screen: NSScreen, factor: Double) throws {
         guard let device, commandQueue != nil else {
-            throw DisplayEffectsError.unavailable("Metal is unavailable for the EDR overlay.")
+            throw DisplayEffectsError.unavailable(L10n.text("Metal is unavailable for the EDR overlay."))
         }
         let window = DisplayEffectsIdentity.makePanel(screen: screen)
         window.alphaValue = 0
@@ -147,7 +147,7 @@ final class EDRBrightnessOverlay {
         guard surface.pending < 2 else { surface.needsRender = true; return }
         guard let commandQueue, let command = commandQueue.makeCommandBuffer(),
               let drawable = surface.layer.nextDrawable() else {
-            throw DisplayEffectsError.unavailable("Metal could not create an EDR frame.")
+            throw DisplayEffectsError.unavailable(L10n.text("Metal could not create an EDR frame."))
         }
         let descriptor = MTLRenderPassDescriptor()
         descriptor.colorAttachments[0].texture = drawable.texture
@@ -172,7 +172,7 @@ final class EDRBrightnessOverlay {
         }
         descriptor.colorAttachments[0].clearColor = MTLClearColor(red: factor, green: factor, blue: factor, alpha: 1)
         guard let encoder = command.makeRenderCommandEncoder(descriptor: descriptor) else {
-            throw DisplayEffectsError.unavailable("Metal could not encode an EDR frame.")
+            throw DisplayEffectsError.unavailable(L10n.text("Metal could not encode an EDR frame."))
         }
         encoder.endEncoding()
         surface.pending += 1

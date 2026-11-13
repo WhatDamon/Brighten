@@ -97,7 +97,7 @@ public final class DisplayHardware: @unchecked Sendable {
         return ids.prefix(Int(count)).map { id in
             let info = symbols.info(for: id)
             let names = info["DisplayProductName"] as? [String: String]
-            let name = names?["en_US"] ?? names?.values.first ?? "显示器 \(id)"
+            let name = names?["en_US"] ?? names?.values.first ?? L10n.text("Display %u", id)
             let path = info["IODisplayLocation"] as? String ?? ""
             let vendor = CGDisplayVendorNumber(id)
             let product = CGDisplayModelNumber(id)

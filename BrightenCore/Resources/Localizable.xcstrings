@@ -1,0 +1,2174 @@
+{
+  "sourceLanguage": "en-US",
+  "strings": {
+    "%@ + software dimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ + software dimming"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ + 软件压暗"
+          }
+        }
+      },
+      "comment": "Argument: hardware backend name, such as DDC/CI or macOS."
+    },
+    "%@ Output restoration failed: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Output restoration failed: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 恢复输出时出错：%@"
+          }
+        }
+      },
+      "comment": "Arguments: the original operation error, then the output-restoration error."
+    },
+    "%@ brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@亮度"
+          }
+        }
+      },
+      "comment": "Argument: the user-visible display name."
+    },
+    "%@ failed (CoreGraphics %d).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ failed (CoreGraphics %d)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@失败（CoreGraphics %d）。"
+          }
+        }
+      },
+      "comment": "Arguments: localized operation name, then CoreGraphics status code."
+    },
+    "About": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于"
+          }
+        }
+      }
+    },
+    "Adjust external displays with the built-in display while preserving their brightness offsets.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust external displays with the built-in display while preserving their brightness offsets."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随内建屏幕的亮度变化调整外接显示器，并保留各屏亮度差。"
+          }
+        }
+      }
+    },
+    "Allow Brighten in System Settings > Privacy & Security > Accessibility to control the display under the pointer with F1/F2.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Brighten in System Settings > Privacy & Security > Accessibility to control the display under the pointer with F1/F2."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在系统设置中允许 Brighten 使用辅助功能后，F1/F2 才能调整鼠标所在屏幕。"
+          }
+        }
+      }
+    },
+    "Allow brightness above 100%. Off at every launch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow brightness above 100%. Off at every launch."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许亮度超过 100%；每次启动默认关闭。"
+          }
+        }
+      }
+    },
+    "Allow brightness key control…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow brightness key control…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授权键盘亮度控制…"
+          }
+        }
+      }
+    },
+    "An earlier HDR calibration transition requires recovery before another enable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An earlier HDR calibration transition requires recovery before another enable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前的 HDR 校准切换需要先恢复，才能再次启用。"
+          }
+        }
+      }
+    },
+    "Another writer changed calibration during HDR; automatic mode and profile restoration were withheld.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another writer changed calibration during HDR; automatic mode and profile restoration were withheld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他程序在 HDR 模式下更改了校准，已暂停自动恢复模式和配置。"
+          }
+        }
+      }
+    },
+    "Another writer changed calibration during HDR; its live profile and mode were preserved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another writer changed calibration during HDR; its live profile and mode were preserved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他程序在 HDR 模式下更改了校准，已保留当前配置和模式。"
+          }
+        }
+      }
+    },
+    "Another writer changed the HDR preference.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another writer changed the HDR preference."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他程序更改了 HDR 偏好设置。"
+          }
+        }
+      }
+    },
+    "Another writer replaced the gamma table; its calibration was preserved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another writer replaced the gamma table; its calibration was preserved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他程序替换了 Gamma 表，已保留其校准。"
+          }
+        }
+      }
+    },
+    "Automatic brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动亮度"
+          }
+        }
+      }
+    },
+    "Automatic brightness is paused. External displays keep their current brightness.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic brightness is paused. External displays keep their current brightness."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动亮度已暂停，外屏保持当前亮度。"
+          }
+        }
+      }
+    },
+    "Brighten app icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighten app icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighten 应用图标"
+          }
+        }
+      }
+    },
+    "Brightness cannot be adjusted right now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness cannot be adjusted right now."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时无法调整亮度。"
+          }
+        }
+      }
+    },
+    "Brightness control is not available for this display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness control is not available for this display."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此显示器暂不支持亮度调节。"
+          }
+        }
+      }
+    },
+    "Brightness control is not available for this screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness control is not available for this screen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此屏幕暂不支持亮度调节。"
+          }
+        }
+      }
+    },
+    "Brightness control is paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness control is paused."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度调节已暂停。"
+          }
+        }
+      }
+    },
+    "Brightness indicator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness indicator"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度提示"
+          }
+        }
+      }
+    },
+    "Brightness verification failed: requested %u, actual %u.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness verification failed: requested %u, actual %u."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度写入未生效：请求 %u，实际 %u。"
+          }
+        }
+      },
+      "comment": "Arguments: requested hardware value, then hardware readback value."
+    },
+    "Calibration changed after the HDR mode reset; the saved SDR profile was not written over the live table.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibration changed after the HDR mode reset; the saved SDR profile was not written over the live table."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 模式重置后校准发生变化，未用已保存的 SDR 配置覆盖当前校准表。"
+          }
+        }
+      }
+    },
+    "Close Window": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Window"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭窗口"
+          }
+        }
+      }
+    },
+    "Connect a display to adjust its settings here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect a display to adjust its settings here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接显示器后，可在这里调整它的设置。"
+          }
+        }
+      }
+    },
+    "Copy diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制诊断信息"
+          }
+        }
+      }
+    },
+    "Copy the version, keyboard permission status, and display brightness state for troubleshooting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the version, keyboard permission status, and display brightness state for troubleshooting."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制版本、键盘授权状态和显示器调光状态，便于排查问题。"
+          }
+        }
+      }
+    },
+    "Current brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前亮度"
+          }
+        }
+      }
+    },
+    "DDC/CI communication failed (%@).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DDC/CI communication failed (%@)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DDC/CI 通信失败（%@）。"
+          }
+        }
+      },
+      "comment": "Argument: a hexadecimal transport status code."
+    },
+    "Decrease brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrease brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调低亮度"
+          }
+        }
+      }
+    },
+    "Decrease one step; hold Option–Shift for fine adjustments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decrease one step; hold Option–Shift for fine adjustments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调低一格；按住 Option–Shift 精细调整"
+          }
+        }
+      }
+    },
+    "Diagnostics copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostics copied"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制诊断信息"
+          }
+        }
+      }
+    },
+    "Dim further at low brightness. Applies on the next adjustment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dim further at low brightness. Applies on the next adjustment."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在低亮度下进一步压暗，下次调节时生效。"
+          }
+        }
+      }
+    },
+    "Dim the image using software without changing the display backlight.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dim the image using software without changing the display backlight."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过软件压暗画面，不改变显示器背光。"
+          }
+        }
+      }
+    },
+    "Display %u": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display %u"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器 %u"
+          }
+        }
+      },
+      "comment": "Argument: display ID as an unsigned integer."
+    },
+    "Display %u: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display %u: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器 %u：%@"
+          }
+        }
+      },
+      "comment": "Arguments: display ID, then a localized error description."
+    },
+    "Display brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器亮度"
+          }
+        }
+      }
+    },
+    "Display settings need to be restored. Brightness control is paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display settings need to be restored. Brightness control is paused."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示设置需要恢复，亮度调节已暂停。"
+          }
+        }
+      }
+    },
+    "Displays": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displays"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Easy brightness control for every display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy brightness control for every display."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "便捷调节每一块屏幕的亮度。"
+          }
+        }
+      }
+    },
+    "Enable software brightness…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable software brightness…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用软件亮度…"
+          }
+        }
+      }
+    },
+    "Extra brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "额外亮度"
+          }
+        }
+      }
+    },
+    "Extra dimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra dimming"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "额外压暗"
+          }
+        }
+      }
+    },
+    "General": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
+          }
+        }
+      }
+    },
+    "HDR activation could not be verified. Restore display settings, then read the brightness again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR activation could not be verified. Restore display settings, then read the brightness again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 激活未通过验证。恢复显示模式后，可重新读取并检测。"
+          }
+        }
+      }
+    },
+    "HDR is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR is unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 不可用。"
+          }
+        }
+      }
+    },
+    "HDR mode control is unavailable for this display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR mode control is unavailable for this display."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此显示器不支持 HDR 模式控制。"
+          }
+        }
+      }
+    },
+    "HDR mode did not provide brightness headroom within two seconds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR mode did not provide brightness headroom within two seconds."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 模式未在两秒内提供额外亮度空间。"
+          }
+        }
+      }
+    },
+    "HDR mode is not confirmed while capturing its calibration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR mode is not confirmed while capturing its calibration."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采集校准数据时未能确认 HDR 模式。"
+          }
+        }
+      }
+    },
+    "HDR restoration did not confirm the original preference within two seconds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR restoration did not confirm the original preference within two seconds."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 恢复未在两秒内确认原始偏好设置。"
+          }
+        }
+      }
+    },
+    "HDR restoration was requested but the original preference is not yet confirmed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR restoration was requested but the original preference is not yet confirmed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已请求恢复 HDR，但尚未确认原始偏好设置。"
+          }
+        }
+      }
+    },
+    "HDR · software dimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR · software dimming"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR · 软件调光"
+          }
+        }
+      }
+    },
+    "Hardware readback did not match the requested brightness.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardware readback did not match the requested brightness."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件回读值与请求的亮度不一致。"
+          }
+        }
+      }
+    },
+    "Hold Option–Shift for fine adjustments.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold Option–Shift for fine adjustments."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住 Option–Shift 可精细调节。"
+          }
+        }
+      }
+    },
+    "Increase brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调高亮度"
+          }
+        }
+      }
+    },
+    "Increase one step; hold Option–Shift for fine adjustments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Increase one step; hold Option–Shift for fine adjustments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调高一格；按住 Option–Shift 精细调整"
+          }
+        }
+      }
+    },
+    "Inspired by": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspired by"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "参考项目"
+          }
+        }
+      }
+    },
+    "Launch Brighten at login": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch Brighten at login"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录时启动 Brighten"
+          }
+        }
+      }
+    },
+    "License files are unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "License files are unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "许可文件暂不可用。"
+          }
+        }
+      }
+    },
+    "Metal could not create an EDR frame.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal could not create an EDR frame."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal 无法创建 EDR 画面。"
+          }
+        }
+      }
+    },
+    "Metal could not encode an EDR frame.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal could not encode an EDR frame."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal 无法编码 EDR 画面。"
+          }
+        }
+      }
+    },
+    "Metal is unavailable for the EDR overlay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metal is unavailable for the EDR overlay."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDR 增亮所需的 Metal 不可用。"
+          }
+        }
+      }
+    },
+    "No brightness control channel is available for this display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No brightness control channel is available for this display."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这块显示器没有可用的亮度控制通道。"
+          }
+        }
+      }
+    },
+    "No displays found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No displays found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到显示器"
+          }
+        }
+      }
+    },
+    "No displays found.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No displays found."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到显示器。"
+          }
+        }
+      }
+    },
+    "OSD style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OSD style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OSD 样式"
+          }
+        }
+      }
+    },
+    "OSD styles and launch at login are not available yet. These controls are placeholders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OSD styles and launch at login are not available yet. These controls are placeholders."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "样式切换与开机自启尚未提供，以上两项暂为占位。"
+          }
+        }
+      }
+    },
+    "Open-source licenses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-source licenses"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开源许可"
+          }
+        }
+      }
+    },
+    "Open-source licenses…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-source licenses…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开源许可…"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出"
+          }
+        }
+      }
+    },
+    "Quit Brighten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Brighten"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 Brighten"
+          }
+        }
+      }
+    },
+    "Reading brightness…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading brightness…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取亮度…"
+          }
+        }
+      }
+    },
+    "Reading displays…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading displays…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取显示器…"
+          }
+        }
+      }
+    },
+    "Reading the gamma table": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the gamma table"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取 Gamma 表"
+          }
+        }
+      }
+    },
+    "Reopen Brighten to access settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen Brighten to access settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开 Brighten 即可进入设置。"
+          }
+        }
+      }
+    },
+    "Restore display settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore display settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复显示设置"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        }
+      }
+    },
+    "Retry brightness key control": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry brightness key control"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试键盘亮度控制"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        }
+      }
+    },
+    "Show menu bar icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show menu bar icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示菜单栏图标"
+          }
+        }
+      }
+    },
+    "Software brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Software brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件亮度"
+          }
+        }
+      }
+    },
+    "Software gamma dimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Software gamma dimming"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件 Gamma 调光"
+          }
+        }
+      }
+    },
+    "Software shade dimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Software shade dimming"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软件遮罩调光"
+          }
+        }
+      }
+    },
+    "System style": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统风格"
+          }
+        }
+      }
+    },
+    "The EDR overlay requires a supported built-in display.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The EDR overlay requires a supported built-in display."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDR 增亮需要受支持的内建显示器。"
+          }
+        }
+      }
+    },
+    "The EDR surface could not be created.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The EDR surface could not be created."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法创建 EDR 增亮图层。"
+          }
+        }
+      }
+    },
+    "The HDR mode setter is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HDR mode setter is unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 模式设置接口不可用。"
+          }
+        }
+      }
+    },
+    "The HDR neutral calibration changed before mode restoration; its live profile was preserved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HDR neutral calibration changed before mode restoration; its live profile was preserved."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复模式前 HDR 中性校准发生变化，已保留当前配置。"
+          }
+        }
+      }
+    },
+    "The HDR preference cannot be read.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HDR preference cannot be read."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取 HDR 偏好设置。"
+          }
+        }
+      }
+    },
+    "The HDR preference cannot be verified after restoration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HDR preference cannot be verified after restoration."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复后无法确认 HDR 偏好设置。"
+          }
+        }
+      }
+    },
+    "The HDR preference changed during activation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HDR preference changed during activation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用期间 HDR 偏好设置发生变化。"
+          }
+        }
+      }
+    },
+    "The HDR preference could not be read during activation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The HDR preference could not be read during activation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用期间无法读取 HDR 偏好设置。"
+          }
+        }
+      }
+    },
+    "The SDR calibration ownership chain could not be verified.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The SDR calibration ownership chain could not be verified."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认 SDR 校准的控制归属。"
+          }
+        }
+      }
+    },
+    "The brightness value is invalid.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The brightness value is invalid."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度值无效。"
+          }
+        }
+      }
+    },
+    "The display HDR mode could not be confirmed. Brightness writes are paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display HDR mode could not be confirmed. Brightness writes are paused."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认显示器的 HDR 模式，亮度写入已暂停。"
+          }
+        }
+      }
+    },
+    "The display HDR mode could not be confirmed. Brightness writes are paused. Restore display settings or read the brightness again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display HDR mode could not be confirmed. Brightness writes are paused. Restore display settings or read the brightness again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认显示器的 HDR 模式，亮度写入已暂停。请恢复显示模式或重新读取。"
+          }
+        }
+      }
+    },
+    "The display connection has changed. Read the brightness again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display connection has changed. Read the brightness again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器连接已变化，请重新读取亮度。"
+          }
+        }
+      }
+    },
+    "The display did not provide EDR headroom within two seconds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display did not provide EDR headroom within two seconds."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器未在两秒内提供 EDR 亮度空间。"
+          }
+        }
+      }
+    },
+    "The display disconnected or its identity changed; stale effects were discarded.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display disconnected or its identity changed; stale effects were discarded."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器已断开或身份发生变化，已丢弃过时的显示效果。"
+          }
+        }
+      }
+    },
+    "The display does not support brightness control over DDC/CI.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display does not support brightness control over DDC/CI."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器不支持通过 DDC/CI 调节亮度。"
+          }
+        }
+      }
+    },
+    "The display effect contains an invalid value or overlapping layers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display effect contains an invalid value or overlapping layers."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示效果包含无效值或重叠图层。"
+          }
+        }
+      }
+    },
+    "The display gamma table is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display gamma table is unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取显示器的 Gamma 表。"
+          }
+        }
+      }
+    },
+    "The display has been disconnected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display has been disconnected."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器已断开连接。"
+          }
+        }
+      }
+    },
+    "The display is no longer available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display is no longer available."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此显示器已不可用。"
+          }
+        }
+      }
+    },
+    "The display returned an invalid brightness range.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display returned an invalid brightness range."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器返回的亮度范围无效。"
+          }
+        }
+      }
+    },
+    "The display returned an invalid gamma table size.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display returned an invalid gamma table size."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器返回了无效的 Gamma 表大小。"
+          }
+        }
+      }
+    },
+    "The display returned invalid brightness data. Check its DDC/CI settings and connection.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display returned invalid brightness data. Check its DDC/CI settings and connection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器没有返回有效的亮度数据，请检查 DDC/CI 设置和连接链路。"
+          }
+        }
+      }
+    },
+    "The gamma table changed after the write; restoration was withheld to preserve the live calibration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gamma table changed after the write; restoration was withheld to preserve the live calibration."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写入后 Gamma 表发生变化，为保留当前校准已暂停恢复。"
+          }
+        }
+      }
+    },
+    "The original SDR calibration is waiting for verified HDR mode restoration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original SDR calibration is waiting for verified HDR mode restoration."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原始 SDR 校准正在等待 HDR 模式恢复确认。"
+          }
+        }
+      }
+    },
+    "The original SDR profile was saved, but the HDR calibration transition could not be observed safely.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original SDR profile was saved, but the HDR calibration transition could not be observed safely."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原始 SDR 配置已保存，但无法可靠确认 HDR 校准切换。"
+          }
+        }
+      }
+    },
+    "The owned HDR preference cannot be read for restoration.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The owned HDR preference cannot be read for restoration."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取由本应用设置的 HDR 偏好以执行恢复。"
+          }
+        }
+      }
+    },
+    "These settings apply only to the selected display. Adjust brightness with the keyboard or menu bar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These settings apply only to the selected display. Adjust brightness with the keyboard or menu bar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些设置仅用于当前选择的显示器。亮度可通过键盘或菜单栏调整。"
+          }
+        }
+      }
+    },
+    "This built-in display has no EDR headroom.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This built-in display has no EDR headroom."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此内建显示器没有额外的 EDR 亮度空间。"
+          }
+        }
+      }
+    },
+    "This display clipped HDR gamma values; its original calibration was restored.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This display clipped HDR gamma values; its original calibration was restored."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此显示器截断了 HDR Gamma 值，已恢复原始校准。"
+          }
+        }
+      }
+    },
+    "This display uses system brightness and needs no additional settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This display uses system brightness and needs no additional settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此显示器使用系统亮度，无需额外设置。"
+          }
+        }
+      }
+    },
+    "Unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不可用"
+          }
+        }
+      }
+    },
+    "Updating display settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating display settings…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更新显示设置…"
+          }
+        }
+      }
+    },
+    "Updating the display connection…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating the display connection…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器连接正在更新…"
+          }
+        }
+      }
+    },
+    "Usage: BrightenDDCProbe [--verify-write <DDC display ID>]": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage: BrightenDDCProbe [--verify-write <DDC display ID>]"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用法：BrightenDDCProbe [--verify-write <DDC 显示器 ID>]"
+          }
+        }
+      }
+    },
+    "Use F1/F2 for the display under the pointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use F1/F2 for the display under the pointer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1/F2 调节鼠标所在屏幕"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ (%@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@ (%@)"
+          }
+        }
+      },
+      "comment": "Arguments: marketing version, then build number. Keep the build in parentheses."
+    },
+    "Window": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口"
+          }
+        }
+      }
+    },
+    "With thanks to the FreeDisplay contributors.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With thanks to the FreeDisplay contributors."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "并感谢 FreeDisplay 的贡献者。"
+          }
+        }
+      }
+    },
+    "Writing the gamma table": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing the gamma table"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写入 Gamma 表"
+          }
+        }
+      }
+    },
+    "macOS + EDR boost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS + EDR boost"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS + EDR 增亮"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

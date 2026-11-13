@@ -1,4 +1,5 @@
 import AppKit
+import BrightenCore
 import SwiftUI
 
 struct AboutSettingsView: View {
@@ -15,31 +16,31 @@ struct AboutSettingsView: View {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
                     .resizable().interpolation(.high)
                     .frame(width: 88, height: 88)
-                    .accessibilityLabel("Brighten 应用图标")
+                    .accessibilityLabel(L10n.text("Brighten app icon"))
                 Text(information.name).font(.title2.bold())
-                Text("版本 \(information.version) (\(information.build))")
+                Text(L10n.text("Version %@ (%@)", information.version, information.build))
                     .foregroundStyle(.secondary)
-                Text("便捷调节每一块屏幕的亮度。")
+                Text(L10n.text("Easy brightness control for every display."))
                     .font(.callout).foregroundStyle(.secondary)
             }
 
             VStack(spacing: 12) {
                 Link("GitHub · WhatDamon/brighten", destination: URL(string: "https://github.com/WhatDamon/brighten")!)
                 HStack(spacing: 8) {
-                    Text("参考项目").foregroundStyle(.secondary)
+                    Text(L10n.text("Inspired by")).foregroundStyle(.secondary)
                     Link("MonitorControl", destination: URL(string: "https://github.com/MonitorControl/MonitorControl")!)
                     Text("·").foregroundStyle(.tertiary)
                     Link("Crisp", destination: URL(string: "https://github.com/didriksg/Crisp")!)
                 }
-                Text("并感谢 FreeDisplay 的贡献者。")
+                Text(L10n.text("With thanks to the FreeDisplay contributors."))
                     .font(.caption).foregroundStyle(.secondary)
-                Button("开源许可…") { showsLicenses = true }
+                Button(L10n.text("Open-source licenses…")) { showsLicenses = true }
                     .buttonStyle(.link)
             }
 
             Divider()
-            Button(didCopy ? "已复制诊断信息" : "复制诊断信息", action: copyDiagnostics)
-                .accessibilityHint("复制版本、键盘授权状态和显示器调光状态，便于排查问题。")
+            Button(didCopy ? L10n.text("Diagnostics copied") : L10n.text("Copy diagnostics"), action: copyDiagnostics)
+                .accessibilityHint(L10n.text("Copy the version, keyboard permission status, and display brightness state for troubleshooting."))
             Text("MIT License")
                 .font(.caption).foregroundStyle(.tertiary)
         }
@@ -69,14 +70,14 @@ private struct OpenSourceLicensesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("开源许可").font(.headline)
+            Text(L10n.text("Open-source licenses")).font(.headline)
             ScrollView {
-                Text(text.isEmpty ? "许可文件暂不可用。" : text)
+                Text(text.isEmpty ? L10n.text("License files are unavailable.") : text)
                     .font(.system(.callout, design: .monospaced))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack { Spacer(); Button("完成") { dismiss() }.keyboardShortcut(.cancelAction) }
+            HStack { Spacer(); Button(L10n.text("Done")) { dismiss() }.keyboardShortcut(.cancelAction) }
         }
         .padding(20)
         .frame(width: 560, height: 420)

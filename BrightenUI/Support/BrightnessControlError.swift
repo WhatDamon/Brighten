@@ -1,3 +1,4 @@
+import BrightenCore
 import Foundation
 
 enum BrightnessControlError: LocalizedError {
@@ -6,8 +7,8 @@ enum BrightnessControlError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .cleanup(let operation, let cleanup): "\(operation) 恢复输出时出错：\(cleanup)"
-        case .unknownHDRMode: "无法确认显示器的 HDR 模式，亮度写入已暂停。请恢复显示模式或重新读取。"
+        case .cleanup(let operation, let cleanup): L10n.text("%@ Output restoration failed: %@", operation, cleanup)
+        case .unknownHDRMode: L10n.text("The display HDR mode could not be confirmed. Brightness writes are paused. Restore display settings or read the brightness again.")
         }
     }
 }

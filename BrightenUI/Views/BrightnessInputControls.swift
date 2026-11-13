@@ -1,3 +1,4 @@
+import BrightenCore
 import SwiftUI
 
 struct BrightnessKeyboardPermission: View {
@@ -5,10 +6,10 @@ struct BrightnessKeyboardPermission: View {
 
     var body: some View {
         if input.keys.isEnabled && !input.keys.isActive {
-            Button(input.keys.needsPermission ? "授权键盘亮度控制…" : "重试键盘亮度控制") {
+            Button(input.keys.needsPermission ? L10n.text("Allow brightness key control…") : L10n.text("Retry brightness key control")) {
                 input.keys.requestPermission()
             }
-            .help("在系统设置中允许 Brighten 使用辅助功能后，F1/F2 才能调整鼠标所在屏幕。")
+            .help(L10n.text("Allow Brighten in System Settings > Privacy & Security > Accessibility to control the display under the pointer with F1/F2."))
         }
     }
 }
@@ -18,12 +19,12 @@ struct AutomaticBrightnessToggle: View {
 
     var body: some View {
         if input.automatic.hasBuiltin {
-            Toggle("自动亮度", isOn: Binding(
+            Toggle(L10n.text("Automatic brightness"), isOn: Binding(
                 get: { input.automatic.isEnabled }, set: { input.automatic.isEnabled = $0 }
             ))
-            .help("随内建屏幕的亮度变化调整外接显示器，并保留各屏亮度差。")
+            .help(L10n.text("Adjust external displays with the built-in display while preserving their brightness offsets."))
             if input.automatic.isEnabled && input.automatic.isPaused {
-                Text("自动亮度已暂停，外屏保持当前亮度。")
+                Text(L10n.text("Automatic brightness is paused. External displays keep their current brightness."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

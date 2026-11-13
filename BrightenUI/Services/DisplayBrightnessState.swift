@@ -27,9 +27,9 @@ struct DisplayBrightnessState {
         !needsHDRRecovery && (hardware.canControl || (hardware.uuid != nil && (hdrBoostEnabled || externalHDRActive || preferences.softwareDimming != .disabled)))
     }
     var backendDescription: String {
-        if hdrBoostEnabled { return hardware.isBuiltin ? "macOS + EDR 增亮" : "HDR · 软件调光" }
-        if externalHDRActive { return "HDR · 软件调光" }
-        if !hardware.canControl { return preferences.softwareDimming == .shade ? "软件遮罩调光" : "软件 Gamma 调光" }
-        return hasSoftwareOutput ? "\(hardware.backend.rawValue) + 软件压暗" : hardware.backend.rawValue
+        if hdrBoostEnabled { return hardware.isBuiltin ? L10n.text("macOS + EDR boost") : L10n.text("HDR · software dimming") }
+        if externalHDRActive { return L10n.text("HDR · software dimming") }
+        if !hardware.canControl { return preferences.softwareDimming == .shade ? L10n.text("Software shade dimming") : L10n.text("Software gamma dimming") }
+        return hasSoftwareOutput ? L10n.text("%@ + software dimming", hardware.backend.localizedName) : hardware.backend.localizedName
     }
 }
