@@ -35,6 +35,10 @@ final class AutoBrightnessService {
     }
     private(set) var hasBuiltin = false
     private(set) var isPaused = true
+    // Resetting observation is not a failed reading. Keep pending startup and
+    // reconnects separate from an actual unavailable-source notification.
+    var isSourceUnavailable: Bool { isEnabled && hasBuiltin && hasReceivedSourceUpdate && isPaused }
+    private var hasReceivedSourceUpdate = false
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let source: any AutoBrightnessMonitoring
     @ObservationIgnored private let displays: @MainActor () -> [AutoBrightnessDisplay]
@@ -90,6 +94,7 @@ final class AutoBrightnessService {
     }
 
     func suspend() {
+        hasReceivedSourceUpdate = false
         epoch = UUID()
         polling?.cancel(); polling = nil
         settling?.cancel(); settling = nil
@@ -144,6 +149,7 @@ final class AutoBrightnessService {
         guard isEnabled, let observed, let currentSource = displays().first(where: {
             $0.id == observed.id && $0.identity == observed.identity && $0.isBuiltin && $0.canControl
         }) else { return }
+        hasReceivedSourceUpdate = true
         guard let value, value.isFinite else {
             isPaused = true
             lastNative = nil

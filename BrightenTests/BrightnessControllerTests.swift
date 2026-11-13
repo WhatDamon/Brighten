@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import BrightenCore
 import BrightenHardware
 import Foundation
@@ -7,6 +8,33 @@ import Testing
 
 @MainActor
 struct BrightnessControllerTests {
+    @Test func automaticBrightnessRowKeepsItsSizeAcrossPendingFailedAndRecoveredReadings() async throws {
+        let fixture = try Fixture()
+        defer { fixture.close() }
+        await fixture.hardware.setBuiltin()
+        await fixture.controller.refresh()
+        let harness = InputKeyHarness()
+        let source = InputSourceFixture()
+        let input = fixture.input(harness: harness, source: source)
+        defer { input.stop() }
+        input.start()
+
+        for width: CGFloat in [268, 560] {
+            let hosting = NSHostingView(rootView: AutomaticBrightnessToggle().environment(input).frame(width: width))
+            hosting.layoutSubtreeIfNeeded()
+            let pendingSize = hosting.fittingSize
+            source.change?(nil)
+            await Task.yield()
+            hosting.layoutSubtreeIfNeeded()
+            #expect(hosting.fittingSize == pendingSize)
+            source.change?(0.5)
+            await Task.yield()
+            hosting.layoutSubtreeIfNeeded()
+            #expect(hosting.fittingSize == pendingSize)
+            #expect(pendingSize.height > 0)
+        }
+    }
+
     @Test func aNewTargetWinsOverTheRemainingStepsOfAnOldTransition() async throws {
         let fixture = try Fixture()
         defer { fixture.close() }

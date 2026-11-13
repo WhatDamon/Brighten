@@ -127,6 +127,38 @@ struct AutoBrightnessServiceTests {
         fixture.service.reconcile()
         #expect(fixture.source.observed.count == before)
     }
+
+    @Test func enablingDoesNotReportFailureWhileTheFirstSourceReadingIsPending() throws {
+        let fixture = try AutoFixture()
+        defer { fixture.close() }
+        fixture.defaults.set(false, forKey: "brightness.auto.enabled")
+        fixture.displays = [fixture.builtin(), fixture.external(level: 0.6)]
+        fixture.service.reconcile()
+
+        fixture.service.isEnabled = true
+        #expect(fixture.service.hasBuiltin)
+        #expect(!fixture.service.isSourceUnavailable)
+        fixture.source.emit(0)
+        #expect(!fixture.service.isSourceUnavailable)
+        #expect(fixture.applied.isEmpty)
+    }
+
+    @Test func onlyAFailedReadingShowsUnavailableAndReconnectingClearsTheOldFailure() throws {
+        let fixture = try AutoFixture()
+        defer { fixture.close() }
+        fixture.displays = [fixture.builtin(), fixture.external(level: 0.6)]
+        fixture.service.reconcile()
+        fixture.source.emit(nil)
+        #expect(fixture.service.isSourceUnavailable)
+
+        fixture.service.suspend()
+        #expect(!fixture.service.isSourceUnavailable)
+        fixture.service.reconcile()
+        #expect(!fixture.service.isSourceUnavailable)
+        fixture.source.emit(0.5)
+        #expect(!fixture.service.isSourceUnavailable)
+        #expect(fixture.applied.isEmpty)
+    }
 }
 
 @MainActor
