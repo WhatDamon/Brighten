@@ -25,7 +25,6 @@
 		23A52661F328DF9509D6043D /* Brighten.icon in Resources */ = {isa = PBXBuildFile; fileRef = C5D91C3B8FB87694357310E6 /* Brighten.icon */; };
 		39D435912D746CE5E0870CA8 /* AutoBrightnessService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE4D54DE94A0C3FB336862A /* AutoBrightnessService.swift */; };
 		3C2A42D995876AF16BA27D7B /* DisplayEffectsHDRCalibration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3354B5F1EA5BB4A2EC65617D /* DisplayEffectsHDRCalibration.swift */; };
-		3CB4B082B6652AB3247D4C95 /* BrightnessControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82A588C1E955F9139F920004 /* BrightnessControllerTests.swift */; };
 		3EB960D5E69099D4D0AED986 /* DisplayCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32FAD7313C231854AA23DBF5 /* DisplayCatalog.swift */; };
 		43B23F40D7760D2EE2476A9A /* BrightnessSliderRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C293222E242D7E5D62277B /* BrightnessSliderRow.swift */; };
 		4849BC8F471B384BDA305A6A /* LICENSE-THIRD-PARTY in Resources */ = {isa = PBXBuildFile; fileRef = EA2C68D09745D47888F161E9 /* LICENSE-THIRD-PARTY */; };
@@ -121,6 +120,13 @@
 		E771B584FD3C43A887EC4C11 /* LegacyOSDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E771B584FD3C43A887EC4C12 /* LegacyOSDView.swift */; };
 		76A8A219D5D14994A0B74611 /* TahoeOSDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76A8A219D5D14994A0B74612 /* TahoeOSDView.swift */; };
 		8FD3C5E12D9C4AA9AB142211 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FD3C5E12D9C4AA9AB142212 /* SettingsWindowController.swift */; };
+		6EA08380197E7FF93274C9EC /* BrightnessKeyInfrastructure.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0F179F3922A2043D7EE5326 /* BrightnessKeyInfrastructure.swift */; };
+		998B53922A93C7FA53C8FD66 /* DisplayEffectsTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3CCAA2CCFF9B2275CD78F91 /* DisplayEffectsTypes.swift */; };
+		D055B30891513B483AF79FAD /* BrightnessControllerFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9FFE64F713BCB04433DE1E4 /* BrightnessControllerFixtures.swift */; };
+		7D92FCC7B5D23F9BA83BD371 /* BrightnessControllerHDRTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E3C6F7F3DF27D44D325ED90 /* BrightnessControllerHDRTests.swift */; };
+		7B31BEED0BF5D9A295A27916 /* BrightnessControllerWriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27C64EE9CA9F697313F52C9F /* BrightnessControllerWriteTests.swift */; };
+		4660D5E537E7588A5F926A8D /* BrightnessControllerKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3265A533D7E122E3456A98AE /* BrightnessControllerKeyTests.swift */; };
+		C49BC310E20C99E854F1DDE9 /* BrightnessControllerOSDTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6E599237F06EBA5430CC7C /* BrightnessControllerOSDTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -289,7 +295,6 @@
 		7787825112F4FB8F4B781C4A /* OSDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDTests.swift; sourceTree = "<group>"; };
 		7A3C621682A5FC0CCE28D93B /* MenuBarPopoverLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarPopoverLayoutTests.swift; sourceTree = "<group>"; };
 		7B0E6ACFF4C169FC5DDAB27F /* BrightnessPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessPreferences.swift; sourceTree = "<group>"; };
-		82A588C1E955F9139F920004 /* BrightnessControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllerTests.swift; sourceTree = "<group>"; };
 		8C88D9BD5E477EC9387F2EAB /* BrightnessReadTokenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessReadTokenTests.swift; sourceTree = "<group>"; };
 		8CD499965EA9AB9ECD2E8519 /* BrightnessOptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessOptionsView.swift; sourceTree = "<group>"; };
 		8FD1156AE0B70ABFE6BC6401 /* BrightnessKeyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessKeyService.swift; sourceTree = "<group>"; };
@@ -356,6 +361,13 @@
 		E771B584FD3C43A887EC4C12 /* LegacyOSDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyOSDView.swift; sourceTree = "<group>"; };
 		76A8A219D5D14994A0B74612 /* TahoeOSDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TahoeOSDView.swift; sourceTree = "<group>"; };
 		8FD3C5E12D9C4AA9AB142212 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		B0F179F3922A2043D7EE5326 /* BrightnessKeyInfrastructure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessKeyInfrastructure.swift; sourceTree = "<group>"; };
+		B3CCAA2CCFF9B2275CD78F91 /* DisplayEffectsTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayEffectsTypes.swift; sourceTree = "<group>"; };
+		E9FFE64F713BCB04433DE1E4 /* BrightnessControllerFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllerFixtures.swift; sourceTree = "<group>"; };
+		9E3C6F7F3DF27D44D325ED90 /* BrightnessControllerHDRTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllerHDRTests.swift; sourceTree = "<group>"; };
+		27C64EE9CA9F697313F52C9F /* BrightnessControllerWriteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllerWriteTests.swift; sourceTree = "<group>"; };
+		3265A533D7E122E3456A98AE /* BrightnessControllerKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllerKeyTests.swift; sourceTree = "<group>"; };
+		1A6E599237F06EBA5430CC7C /* BrightnessControllerOSDTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessControllerOSDTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -466,6 +478,8 @@
 		407A330A292AD4070FFB6295 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				B3CCAA2CCFF9B2275CD78F91 /* DisplayEffectsTypes.swift */,
+				B0F179F3922A2043D7EE5326 /* BrightnessKeyInfrastructure.swift */,
 				A0B22C044A7B53EA721A9C31 /* OSDStyleController.swift */,
 				CA2977A64AA3E11389BADA06 /* OSDAppearancePreferences.swift */,
 				F15E7BEB4930E363A1B2F6A8 /* LoginItemService.swift */,
@@ -627,13 +641,17 @@
 		BC2DA08BCB5C14A4E334354B /* BrightenTests */ = {
 			isa = PBXGroup;
 			children = (
+				1A6E599237F06EBA5430CC7C /* BrightnessControllerOSDTests.swift */,
+				3265A533D7E122E3456A98AE /* BrightnessControllerKeyTests.swift */,
+				27C64EE9CA9F697313F52C9F /* BrightnessControllerWriteTests.swift */,
+				9E3C6F7F3DF27D44D325ED90 /* BrightnessControllerHDRTests.swift */,
+				E9FFE64F713BCB04433DE1E4 /* BrightnessControllerFixtures.swift */,
 				0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */,
 				51BE73EF052CF88645C453D7 /* OSDAppearancePreferencesTests.swift */,
 				2436D6761B44098002370DCA /* AppLaunchBehaviorTests.swift */,
 				5A8183E1129059342C461803 /* LoginItemServiceTests.swift */,
 				E72BD16EF16237627DF34BAC /* AppInformationTests.swift */,
 				EC9934FAD4101FD3B8DA4603 /* AutoBrightnessServiceTests.swift */,
-				82A588C1E955F9139F920004 /* BrightnessControllerTests.swift */,
 				098C28931FE38EA86134939F /* BrightnessKeyServiceTests.swift */,
 				C4E6C3B19A0205E9638F8C38 /* DisplayEffectsHDRModeBridgeTests.swift */,
 				F300826F2DD8C62F72B3541C /* MenuBarPanelTests.swift */,
@@ -964,6 +982,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				998B53922A93C7FA53C8FD66 /* DisplayEffectsTypes.swift in Sources */,
+				6EA08380197E7FF93274C9EC /* BrightnessKeyInfrastructure.swift in Sources */,
 				1A4130BFD737AAE9C68906F0 /* TraditionalGlassOSDView.swift in Sources */,
 				E771B584FD3C43A887EC4C11 /* LegacyOSDView.swift in Sources */,
 				76A8A219D5D14994A0B74611 /* TahoeOSDView.swift in Sources */,
@@ -1031,13 +1051,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C49BC310E20C99E854F1DDE9 /* BrightnessControllerOSDTests.swift in Sources */,
+				4660D5E537E7588A5F926A8D /* BrightnessControllerKeyTests.swift in Sources */,
+				7B31BEED0BF5D9A295A27916 /* BrightnessControllerWriteTests.swift in Sources */,
+				7D92FCC7B5D23F9BA83BD371 /* BrightnessControllerHDRTests.swift in Sources */,
+				D055B30891513B483AF79FAD /* BrightnessControllerFixtures.swift in Sources */,
 				39A4F6A5597AD8F9D41A958F /* OSDStyleControllerTests.swift in Sources */,
 				ADAC05337621B4476D0DCEBE /* OSDAppearancePreferencesTests.swift in Sources */,
 				13B81C5FF21933325B0D8A11 /* AppLaunchBehaviorTests.swift in Sources */,
 				E118EA9E2E4196ABC7DFAFD5 /* LoginItemServiceTests.swift in Sources */,
 				5D87AE1BB48497E0E1DFB44D /* AppInformationTests.swift in Sources */,
 				09B2B65D57668D68436B70BA /* AutoBrightnessServiceTests.swift in Sources */,
-				3CB4B082B6652AB3247D4C95 /* BrightnessControllerTests.swift in Sources */,
 				DBCC2FE2EF502CA811CD2BB7 /* BrightnessKeyServiceTests.swift in Sources */,
 				E48103D33375616DA6748474 /* DisplayEffectsHDRModeBridgeTests.swift in Sources */,
 				8A5AAC8543EFDBA67171F2A5 /* MenuBarPanelTests.swift in Sources */,
