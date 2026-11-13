@@ -77,9 +77,19 @@ final class OSDController {
         presentation.traditionalSide = frame.width
         let baseSize = appearance == .tahoe ? OSDLayout.tahoeSize : OSDLayout.size
         presentation.horizontalScale = frame.width / baseSize.width
-        let panel = panel ?? makePanel()
+        let panelFrame = frame.insetBy(dx: -16, dy: -16)
+        let panel = panel ?? makePanel(frame: panelFrame)
         self.panel = panel
-        panel.setFrame(frame.insetBy(dx: -16, dy: -16), display: false)
+        if !panel.isVisible || panel.frame != panelFrame {
+            var layoutTransaction = Transaction(animation: nil)
+            layoutTransaction.disablesAnimations = true
+            withTransaction(layoutTransaction) {
+                panel.setFrame(panelFrame, display: false)
+                // Establish geometry before visibility changes, without
+                // intercepting level animations on an already placed panel.
+                panel.contentView?.layoutSubtreeIfNeeded()
+            }
+        }
         if usesTraditionalWindow {
             // Native classic OSD resets the window alpha before ordering front.
             // Fade the entire glass window, rather than SwiftUI content opacity.
@@ -212,9 +222,9 @@ final class OSDController {
         panel?.orderOut(nil)
     }
 
-    private func makePanel() -> OSDPanel {
+    private func makePanel(frame: CGRect) -> OSDPanel {
         let panel = OSDPanel(
-            contentRect: .zero,
+            contentRect: frame,
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false

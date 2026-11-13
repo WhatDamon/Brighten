@@ -9,6 +9,30 @@ import Testing
 @MainActor
 // OSD feedback and smoothing
 struct BrightnessControllerOSDTests {
+    @Test func firstHorizontalPresentationKeepsItsSurfaceInsideThePanel() async throws {
+        guard #available(macOS 26.0, *) else { return }
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.screens.first)
+        for appearance in [OSDAppearance.system, .tahoe] {
+            let osd = OSDController(appearance: appearance)
+            defer { osd.hide() }
+            osd.show(value: 0.5, on: screen)
+            let panel = try #require(NSApp.windows.first {
+                $0.isVisible && $0.title == L10n.text("Brightness indicator")
+            })
+            let content = try #require(panel.contentView)
+            for _ in 0..<8 {
+                try await Task.sleep(for: .milliseconds(20))
+                let surface = try #require(content.layer?.sublayers?.first)
+                let frame = surface.frame
+                #expect(frame.minX >= 0)
+                #expect(frame.minY >= 0)
+                #expect(frame.maxX <= content.bounds.width)
+                #expect(frame.maxY <= content.bounds.height)
+            }
+        }
+    }
+
     @Test func horizontalStylesDoNotExpandBeneathAStationaryPointer() throws {
         guard #available(macOS 26.0, *) else { return }
         _ = NSApplication.shared
