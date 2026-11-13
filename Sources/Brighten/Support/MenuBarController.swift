@@ -12,9 +12,9 @@ final class MenuBarPopoverState {
 
 /// Owns only the status item and its native anchor. The controls remain SwiftUI.
 @MainActor
-final class MenuBarController: NSObject, NSPopoverDelegate {
+final class MenuBarController: NSObject, NSWindowDelegate {
     private let statusItem: NSStatusItem
-    private let popover = NSPopover()
+    private let panel: MenuBarPanel
     private let hosting: NSHostingController<AnyView>
     private let presentation: MenuBarPopoverState
     private let defaults: UserDefaults
@@ -25,6 +25,8 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     private var spaceObserver: NSObjectProtocol?
     private var visibilityObservation: NSKeyValueObservation?
     private var sizeObservation: NSKeyValueObservation?
+    private var localEventMonitor: Any?
+    private var globalEventMonitor: Any?
     private weak var anchorButton: NSStatusBarButton?
     private var anchorScreenID: UInt32?
     private var isStopped = false
@@ -36,6 +38,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         self.defaults = defaults
         self.synchronize = synchronize
         hosting = NSHostingController(rootView: AnyView(content()))
+        panel = MenuBarPanel(contentController: hosting)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
@@ -48,15 +51,14 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             button.setAccessibilityLabel("Brighten")
             button.identifier = NSUserInterfaceItemIdentifier("BrightenMenuBarButton")
             button.target = self
-            button.action = #selector(togglePopover(_:))
+            button.action = #selector(togglePanel(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         hosting.sizingOptions = [.preferredContentSize]
-        popover.contentViewController = hosting
-        popover.behavior = .transient
-        popover.delegate = self
+        panel.delegate = self
+        panel.onDismiss = { [weak self] in self?.close() }
         sizeObservation = hosting.observe(\.preferredContentSize, options: [.new]) { [weak self] _, _ in
-            Task { @MainActor [weak self] in self?.resizePopover() }
+            Task { @MainActor [weak self] in self?.resizePanel() }
         }
 
         defaultsObserver = NotificationCenter.default.addObserver(
@@ -90,49 +92,84 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         if statusItem.isVisible != visible { statusItem.isVisible = visible }
     }
 
-    @objc private func togglePopover(_ sender: NSStatusBarButton) {
+    @objc private func togglePanel(_ sender: NSStatusBarButton) {
         guard !isStopped, statusItem.isVisible, let window = sender.window,
               let screen = window.screen else { return }
-        if popover.isShown, anchorScreenID == screen.displayID {
+        if panel.isVisible, anchorScreenID == screen.displayID {
             close()
             return
         }
 
         let anchor = window.convertToScreen(sender.convert(sender.bounds, to: nil))
-        presentation.width = min(300, max(1, screen.visibleFrame.width - 24))
+        presentation.width = min(300, max(1, screen.visibleFrame.width - 16))
         presentation.maximumHeight = MenuBarPopoverLayout.maximumContentHeight(in: screen.visibleFrame, below: anchor)
         anchorButton?.highlight(false)
         anchorButton = sender
         anchorScreenID = screen.displayID
         hosting.view.layoutSubtreeIfNeeded()
-        resizePopover()
+        resizePanel()
         // Anchor to the actual clicked button, never the mouse's current screen
-        // or a remembered global frame. AppKit handles horizontal edge avoidance.
-        popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
-        sender.highlight(popover.isShown)
+        // or a remembered global frame. Resizing keeps its top edge anchored.
+        panel.makeKeyAndOrderFront(nil)
+        sender.highlight(panel.isVisible)
+        startEventMonitors()
         synchronization?.cancel()
         synchronization = Task { [synchronize] in await synchronize() }
     }
 
-    private func resizePopover() {
-        guard !isStopped else { return }
+    private func resizePanel() {
+        guard !isStopped, let button = anchorButton, let window = button.window,
+              let screen = window.screen else { return }
+        let anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
         let preferred = hosting.preferredContentSize.height
         let height = preferred.isFinite && preferred > 0 ? preferred : 240
-        let size = NSSize(width: presentation.width, height: min(height, presentation.maximumHeight))
-        if popover.contentSize != size { popover.contentSize = size }
+        let frame = MenuBarPopoverLayout.frame(contentSize: NSSize(width: presentation.width, height: height),
+                                               in: screen.visibleFrame, below: anchor)
+        if panel.frame != frame {
+            panel.setFrame(frame, display: true)
+            panel.invalidateShadow()
+        }
     }
 
     func close() {
         synchronization?.cancel()
         synchronization = nil
-        popover.performClose(nil)
+        panel.orderOut(nil)
+        stopEventMonitors()
         clearAnchor()
     }
 
-    func popoverDidClose(_ notification: Notification) {
-        synchronization?.cancel()
-        synchronization = nil
-        clearAnchor()
+    func windowDidResignKey(_ notification: Notification) {
+        if let button = anchorButton, let window = button.window {
+            let frame = window.convertToScreen(button.convert(button.bounds, to: nil))
+            // The status button's mouse-up action owns toggling. Closing on its
+            // mouse-down would make the same click immediately reopen the menu.
+            if frame.contains(NSEvent.mouseLocation) { return }
+        }
+        close()
+    }
+
+    private func startEventMonitors() {
+        guard localEventMonitor == nil else { return }
+        let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: clicks) { [weak self] event in
+            MainActor.assumeIsolated {
+                guard let self, self.panel.isVisible else { return }
+                // Let a second click on the status button reach its toggle action.
+                if event.window !== self.panel, event.window !== self.anchorButton?.window { self.close() }
+            }
+            return event
+        }
+        globalEventMonitor = NSEvent.addGlobalMonitorForEvents(matching: clicks) { [weak self] _ in
+            MainActor.assumeIsolated { self?.close() }
+        }
+    }
+
+    private func stopEventMonitors() {
+        if let localEventMonitor { NSEvent.removeMonitor(localEventMonitor) }
+        if let globalEventMonitor { NSEvent.removeMonitor(globalEventMonitor) }
+        localEventMonitor = nil
+        globalEventMonitor = nil
     }
 
     private func clearAnchor() {
