@@ -3,6 +3,7 @@ import SwiftUI
 
 struct GeneralSettingsView: View {
     @Environment(BrightnessInputController.self) private var input
+    @Environment(LoginItemService.self) private var loginItem
     @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
 
     var body: some View {
@@ -27,17 +28,21 @@ struct GeneralSettingsView: View {
                 AutomaticBrightnessToggle()
             }
 
+            Section { LoginItemSettingsView() }
+
             Section {
                 Picker(L10n.text("OSD style"), selection: .constant("system")) {
                     Text(L10n.text("System style")).tag("system")
                 }
                 .disabled(true)
-                Toggle(L10n.text("Launch Brighten at login"), isOn: .constant(false))
-                    .disabled(true)
             } footer: {
-                Text(L10n.text("OSD styles and launch at login are not available yet. These controls are placeholders."))
+                Text(L10n.text("OSD style switching is not available yet. This control is a placeholder."))
             }
         }
         .formStyle(.grouped)
+        .onAppear { loginItem.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            loginItem.refresh()
+        }
     }
 }

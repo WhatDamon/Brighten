@@ -19,6 +19,7 @@ struct BrightenScenes: Scene {
     let brightness: BrightnessController
     let displays: DisplayCatalog
     let input: BrightnessInputController
+    let loginItem: LoginItemService
 
     var body: some Scene {
         Settings {
@@ -26,6 +27,7 @@ struct BrightenScenes: Scene {
                 .environment(displays)
                 .environment(brightness)
                 .environment(input)
+                .environment(loginItem)
         }
         .windowResizability(.contentSize)
     }
@@ -37,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let brightness: BrightnessController
     private let displays: DisplayCatalog
     private let input: BrightnessInputController
+    private let loginItem: LoginItemService
     private let scenes: NSHostingSceneRepresentation<BrightenScenes>
     private var menuBar: MenuBarController?
     private var terminationSignal: DispatchSourceSignal?
@@ -49,11 +52,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let displays = DisplayCatalog()
         let brightness = BrightnessController(osd: osd)
         let input = BrightnessInputController(brightness: brightness, displays: displays)
+        let loginItem = LoginItemService()
         self.brightness = brightness
         self.displays = displays
         self.input = input
+        self.loginItem = loginItem
         scenes = NSHostingSceneRepresentation {
-            BrightenScenes(brightness: brightness, displays: displays, input: input)
+            BrightenScenes(brightness: brightness, displays: displays, input: input, loginItem: loginItem)
         }
         super.init()
     }
@@ -77,7 +82,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         didLaunch = true
-        if reopenRequested || UserDefaults.standard.object(forKey: "showMenuBarIcon") as? Bool == false {
+        if AppLaunchBehavior.shouldOpenSettings(
+            isLoginLaunch: AppLaunchBehavior.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent),
+            menuIconVisible: UserDefaults.standard.object(forKey: "showMenuBarIcon") as? Bool ?? true,
+            reopenRequested: reopenRequested
+        ) {
             presentSettings()
         }
         // The development runner sends SIGTERM before replacing the bundle.

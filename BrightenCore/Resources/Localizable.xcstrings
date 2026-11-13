@@ -243,6 +243,23 @@
         }
       }
     },
+    "Approval is required in System Settings before Brighten can launch at login.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approval is required in System Settings before Brighten can launch at login."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要先在系统设置中批准，Brighten 才能在登录后启动。"
+          }
+        }
+      }
+    },
     "Automatic brightness": {
       "extractionState": "manual",
       "localizations": {
@@ -1029,6 +1046,23 @@
         }
       }
     },
+    "Launch at login is unavailable for this copy of Brighten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch at login is unavailable for this copy of Brighten."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前这份 Brighten 暂时无法设置登录自启。"
+          }
+        }
+      }
+    },
     "License files are unavailable.": {
       "extractionState": "manual",
       "localizations": {
@@ -1165,19 +1199,36 @@
         }
       }
     },
-    "OSD styles and launch at login are not available yet. These controls are placeholders.": {
+    "OSD style switching is not available yet. This control is a placeholder.": {
       "extractionState": "manual",
       "localizations": {
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "OSD styles and launch at login are not available yet. These controls are placeholders."
+            "value": "OSD style switching is not available yet. This control is a placeholder."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "样式切换与开机自启尚未提供，以上两项暂为占位。"
+            "value": "OSD 样式切换尚未提供，此项暂为占位。"
+          }
+        }
+      }
+    },
+    "Open Login Items Settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Login Items Settings…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往登录项设置…"
           }
         }
       }
@@ -1450,6 +1501,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "软件遮罩调光"
+          }
+        }
+      }
+    },
+    "Start Brighten quietly in the background when you log in to your Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Brighten quietly in the background when you log in to your Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录 Mac 后在后台安静启动 Brighten。"
           }
         }
       }
@@ -1998,6 +2066,24 @@
         }
       }
     },
+    "Unable to update launch at login: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to update launch at login: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更新登录自启设置：%@"
+          }
+        }
+      },
+      "comment": "Argument: the localized error reported by macOS ServiceManagement."
+    },
     "Unavailable": {
       "extractionState": "manual",
       "localizations": {
@@ -2028,6 +2114,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在更新显示设置…"
+          }
+        }
+      }
+    },
+    "Updating login item…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating login item…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在更新登录项…"
           }
         }
       }
