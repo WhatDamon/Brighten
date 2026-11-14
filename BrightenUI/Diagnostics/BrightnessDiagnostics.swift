@@ -6,6 +6,9 @@ enum BrightnessDiagnostics {
                      input: BrightnessInputController, information: AppInformation = .init()) -> String {
         var lines = ["\(information.name) \(information.version) (\(information.build))",
                      information.bundleIdentifier, ProcessInfo.processInfo.operatingSystemVersionString]
+        if #available(macOS 26.0, *) {
+            lines.append("OSD glass: \(SystemOSDGlass.diagnosticDescription)")
+        }
         lines.append("Keyboard: enabled=\(input.keys.isEnabled), active=\(input.keys.isActive), needsPermission=\(input.keys.needsPermission)")
         lines.append("Automatic: enabled=\(input.automatic.isEnabled), hasBuiltin=\(input.automatic.hasBuiltin), paused=\(input.automatic.isPaused)")
         for display in displays.options {

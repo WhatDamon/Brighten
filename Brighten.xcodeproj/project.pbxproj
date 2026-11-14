@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D40C45CE7B8B4002A844B176 /* SystemOSDGlassTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40C45CE7B8B4002A844B177 /* SystemOSDGlassTests.swift */; };
 		03B10936E70EF53BA80F1EDF /* BrightnessPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72324F35B83C76DABB8A7126 /* BrightnessPipeline.swift */; };
 		073F82BFF64948896A0304D8 /* OSDLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF3994B04DAFF10FD98E18B /* OSDLayout.swift */; };
 		077253FFE16487C689C6A367 /* BrightnessController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D9EAC558FC7932A5BE09608 /* BrightnessController.swift */; };
@@ -271,6 +272,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D40C45CE7B8B4002A844B177 /* SystemOSDGlassTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemOSDGlassTests.swift; sourceTree = "<group>"; };
 		018826425B61E0CC0CD97D99 /* BrightnessTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessTransition.swift; sourceTree = "<group>"; };
 		0547EAD324F4121FB05731E9 /* BrightnessDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessDiagnostics.swift; sourceTree = "<group>"; };
 		055B7382319FAE2215A9B18B /* BrightnessHardwareProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessHardwareProviding.swift; sourceTree = "<group>"; };
@@ -803,6 +805,7 @@
 				EE04F3490C7698CD797B6D69 /* OSDControllerTests.swift */,
 				0B7803299A8FFFCEBFC796C8 /* OSDStyleControllerTests.swift */,
 				C96E1ED7656BD4C39C1CFB03 /* TraditionalOSDTests.swift */,
+				D40C45CE7B8B4002A844B177 /* SystemOSDGlassTests.swift */,
 			);
 			path = OSD;
 			sourceTree = "<group>";
@@ -1398,6 +1401,7 @@
 				8A5AAC8543EFDBA67171F2A5 /* MenuBarPanelTests.swift in Sources */,
 				39D16C30E5682D1BD009E983 /* OSDControllerTests.swift in Sources */,
 				C0F5D75B347EF5234A3B03EE /* TraditionalOSDTests.swift in Sources */,
+				D40C45CE7B8B4002A844B176 /* SystemOSDGlassTests.swift in Sources */,
 				80C4CD9E52C9FB8C8C01FC40 /* SettingsWindowControllerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
