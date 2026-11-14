@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		613AF0683E6745ACB153C0F3 /* SettingsNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 613AF0683E6745ACB153C0F4 /* SettingsNavigation.swift */; };
+		613AF0683E6745ACB153C0F1 /* SettingsNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 613AF0683E6745ACB153C0F2 /* SettingsNote.swift */; };
 		D40C45CE7B8B4002A844B176 /* SystemOSDGlassTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40C45CE7B8B4002A844B177 /* SystemOSDGlassTests.swift */; };
 		03B10936E70EF53BA80F1EDF /* BrightnessPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72324F35B83C76DABB8A7126 /* BrightnessPipeline.swift */; };
 		073F82BFF64948896A0304D8 /* OSDLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF3994B04DAFF10FD98E18B /* OSDLayout.swift */; };
@@ -272,6 +274,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		613AF0683E6745ACB153C0F4 /* SettingsNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNavigation.swift; sourceTree = "<group>"; };
+		613AF0683E6745ACB153C0F2 /* SettingsNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNote.swift; sourceTree = "<group>"; };
 		D40C45CE7B8B4002A844B177 /* SystemOSDGlassTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemOSDGlassTests.swift; sourceTree = "<group>"; };
 		018826425B61E0CC0CD97D99 /* BrightnessTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessTransition.swift; sourceTree = "<group>"; };
 		0547EAD324F4121FB05731E9 /* BrightnessDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessDiagnostics.swift; sourceTree = "<group>"; };
@@ -533,6 +537,8 @@
 				D82E5E23B0E226A8FDA79929 /* BrightnessSettingsView.swift */,
 				49B98DCC54ED43950391CF88 /* DisplaySettingsView.swift */,
 				0598CE1811D4C9307A8AC72B /* GeneralSettingsView.swift */,
+				613AF0683E6745ACB153C0F2 /* SettingsNote.swift */,
+				613AF0683E6745ACB153C0F4 /* SettingsNavigation.swift */,
 				F15E7BEB4930E363A1B2F6A8 /* LoginItemService.swift */,
 				E4BFE1DA5B0D42B30E2F26FD /* LoginItemSettingsView.swift */,
 				EB0307AE0EA981C4D190E926 /* SceneSettingsPresenter.swift */,
@@ -1313,6 +1319,8 @@
 				D263BC4BAFA559AEE30ECC17 /* AboutSettingsView.swift in Sources */,
 				8158FE1FBFADC282466C11FF /* DisplaySettingsView.swift in Sources */,
 				91D3190D6BE3876F56E32F43 /* GeneralSettingsView.swift in Sources */,
+				613AF0683E6745ACB153C0F1 /* SettingsNote.swift in Sources */,
+				613AF0683E6745ACB153C0F3 /* SettingsNavigation.swift in Sources */,
 				31855349D0144E4ED9E2BB6E /* BrightnessDiagnostics.swift in Sources */,
 				339B54EA658B9809419AE377 /* AppInformation.swift in Sources */,
 				39D435912D746CE5E0870CA8 /* AutoBrightnessService.swift in Sources */,

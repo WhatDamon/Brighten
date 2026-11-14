@@ -36,7 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if #available(macOS 26.0, *) {
             settings = SceneSettingsPresenter(scene: scene)
         } else {
-            settings = SettingsWindowController { scene.settingsView }
+            settings = SettingsWindowController(navigation: scene.settingsNavigation) {
+                scene.settingsView(navigation: scene.settingsNavigation)
+            }
         }
         super.init()
     }

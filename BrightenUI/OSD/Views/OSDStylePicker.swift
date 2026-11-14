@@ -9,14 +9,18 @@ struct OSDStylePicker: View {
         Picker(L10n.text("OSD style"), selection: Binding(
             get: { preferences.appearance }, set: { preferences.appearance = $0 }
         )) {
-            Text(L10n.text("macOS 27 Style")).tag(OSDAppearance.system)
-                .disabled(!preferences.isAvailable(.system))
-            Text(L10n.text("macOS 26 Style")).tag(OSDAppearance.tahoe)
-                .disabled(!preferences.isAvailable(.tahoe))
+            if preferences.isAvailable(.system) {
+                Text(L10n.text("macOS 27 Style")).tag(OSDAppearance.system)
+            }
+            if preferences.isAvailable(.tahoe) {
+                Text(L10n.text("macOS 26 Style")).tag(OSDAppearance.tahoe)
+            }
             Text(L10n.text("Classic")).tag(OSDAppearance.traditional)
-            Text(L10n.text("Classic · Liquid Glass")).tag(OSDAppearance.traditionalGlass)
-                .disabled(!preferences.isAvailable(.traditionalGlass))
+            if preferences.isAvailable(.traditionalGlass) {
+                Text(L10n.text("Classic · Liquid Glass")).tag(OSDAppearance.traditionalGlass)
+            }
             Text(L10n.text("OS X 10.9 Style")).tag(OSDAppearance.legacy)
         }
+        .pickerStyle(.menu)
     }
 }

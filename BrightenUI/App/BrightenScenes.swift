@@ -9,6 +9,7 @@ struct BrightenScenes: Scene {
     let input: BrightnessInputController
     let loginItem: LoginItemService
     let osdPreferences: OSDAppearancePreferences
+    let settingsNavigation = SettingsNavigation()
 
     var body: some Scene {
         Settings {
@@ -18,7 +19,11 @@ struct BrightenScenes: Scene {
     }
 
     var settingsView: some View {
-        BrightnessSettingsView()
+        settingsView(navigation: nil)
+    }
+
+    func settingsView(navigation: SettingsNavigation?) -> some View {
+        BrightnessSettingsView(navigation: navigation)
             .environment(displays)
             .environment(brightness)
             .environment(input)
