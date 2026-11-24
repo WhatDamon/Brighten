@@ -57,11 +57,9 @@ final class OSDController {
         dismissal?.cancel()
         traditionalFadeTimer?.invalidate()
         traditionalFadeTimer = nil
-        let frame = usesTraditionalWindow
-            ? OSDLayout.traditionalGlassFrame(in: screen.visibleFrame)
-            : OSDLayout.frame(in: screen.visibleFrame, size: appearance == .tahoe ? OSDLayout.tahoeSize : OSDLayout.size)
-        presentation.traditionalSide = frame.width
         let baseSize = appearance == .tahoe ? OSDLayout.tahoeSize : OSDLayout.size
+        let frame = windowFrame(on: screen, size: baseSize)
+        presentation.traditionalSide = frame.width
         presentation.horizontalScale = frame.width / baseSize.width
         let panelFrame = frame.insetBy(dx: -16, dy: -16)
         let panel = panel ?? makePanel(frame: panelFrame)
@@ -87,6 +85,17 @@ final class OSDController {
             withAnimation(OSDMotion.presentation) { presentation.isVisible = true }
         }
         scheduleDismissal()
+    }
+
+    private func windowFrame(on screen: NSScreen, size: CGSize) -> CGRect {
+        let visible = screen.visibleFrame
+        if usesTraditionalWindow { return OSDLayout.traditionalGlassFrame(in: visible) }
+        if let id = screen.displayID, let menuBarHeight = OSDFullScreenPlacement.menuBarHeight(on: id) {
+            return OSDLayout.fullScreenFrame(in: screen.frame, visibleFrame: visible,
+                                            safeAreaTop: screen.safeAreaInsets.top, menuBarHeight: menuBarHeight,
+                                            size: size)
+        }
+        return OSDLayout.frame(in: visible, size: size)
     }
 
     func update(value: Double) {

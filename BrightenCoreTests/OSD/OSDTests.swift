@@ -10,6 +10,37 @@ struct OSDTests {
         #expect(frame == CGRect(x: -320, y: 1959, width: 296, height: 64))
     }
 
+    @Test func fullscreenWithTheMenuBarHiddenCentersBothHorizontalStylesOnTheDisplay() {
+        let screen = CGRect(x: -1920, y: 982, width: 1920, height: 1080)
+        // The Dock reduces the desktop work area asymmetrically. It should not shift the fullscreen OSD.
+        let visible = CGRect(x: -1920, y: 982, width: 1840, height: 1055)
+        for size in [OSDLayout.size, OSDLayout.tahoeSize] {
+            let frame = OSDLayout.fullScreenFrame(in: screen, visibleFrame: visible,
+                                                  safeAreaTop: 33, menuBarHeight: 0, size: size)
+            #expect(frame.midX == -960)
+            #expect(frame.maxY == 2015)
+            #expect(frame.size == size)
+        }
+    }
+
+    @Test func fullscreenWithARevealedMenuBarUsesTheRightCornerBelowIt() {
+        let screen = CGRect(x: 0, y: -900, width: 1440, height: 900)
+        let frame = OSDLayout.fullScreenFrame(in: screen, visibleFrame: screen,
+                                              safeAreaTop: 0, menuBarHeight: 26, size: OSDLayout.size)
+        #expect(frame == CGRect(x: 1108, y: -106, width: 308, height: 66))
+    }
+
+    @Test func centeredFullscreenPresentationScalesProportionallyOnSmallDisplays() {
+        let screen = CGRect(x: -200, y: 0, width: 200, height: 95)
+        let frame = OSDLayout.fullScreenFrame(in: screen, visibleFrame: screen,
+                                              safeAreaTop: 25, menuBarHeight: 0, size: OSDLayout.tahoeSize)
+        #expect(frame.midX == -100)
+        #expect(frame.maxY == 56)
+        #expect(screen.contains(frame))
+        #expect(frame.width < OSDLayout.tahoeSize.width)
+        #expect(abs(frame.width / frame.height - 296.0 / 64) < 0.000001)
+    }
+
     @Test func traditionalFadeHoldsThenFadesLinearlyForSevenTenthsOfASecond() {
         let start = Date(timeIntervalSinceReferenceDate: 0)
         let timeline = TraditionalOSDTimeline(presentedAt: start)
