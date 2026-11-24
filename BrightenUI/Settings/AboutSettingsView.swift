@@ -20,7 +20,7 @@ struct AboutSettingsView: View {
                 Text(information.name).font(.title2.bold())
                 Text(L10n.text("Version %@ (%@)", information.version, information.build))
                     .foregroundStyle(.secondary)
-                Text(L10n.text("Easy brightness control for every display."))
+                Text(L10n.text("Just display brightness"))
                     .font(.callout).foregroundStyle(.secondary)
             }
 

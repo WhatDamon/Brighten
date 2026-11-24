@@ -825,23 +825,6 @@
         }
       }
     },
-    "Easy brightness control for every display.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Easy brightness control for every display."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "便捷调节每一块屏幕的亮度。"
-          }
-        }
-      }
-    },
     "Enable software brightness…": {
       "extractionState": "manual",
       "localizations": {
@@ -1144,6 +1127,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "参考项目"
+          }
+        }
+      }
+    },
+    "Just display brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just display brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅为了显示器亮度"
           }
         }
       }
